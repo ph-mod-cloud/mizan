@@ -1,5 +1,5 @@
 // Offline-first cache for Mizan. Bump VERSION when files change.
-const VERSION = "mizan-v4";
+const VERSION = "mizan-v5";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -15,5 +15,9 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match("index.html")));
     return;
   }
-  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
+  // Cache-first; fonts are cached on first use so the app keeps its look offline.
+  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
+    if (/fonts\.(googleapis|gstatic)\.com/.test(e.request.url) && r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
+    return r;
+  })));
 });
