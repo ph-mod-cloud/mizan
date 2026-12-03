@@ -8,7 +8,12 @@
 <meta name="description" content="حاسبة سعرات وتوزيع ماكروز للتنشيف والتضخيم والريكومب، مبنية على مصادر علمية، مع ٨٠ وصفة تتعدل على احتياجك.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ميزان">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <style>
 /* Layout: phone-first single column, fixed bottom navigation with four sections. */
 :root{
@@ -46,8 +51,12 @@ h3{font-family:var(--display);font-size:1rem;margin:0 0 4px}
 .field.fit{flex:0 0 auto}
 .field.fit .seg{flex-wrap:nowrap}
 label,.lbl{font-size:.82rem;color:var(--muted)}
-select,input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
-input[type=number]{direction:ltr;text-align:center}
+select,input{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+input.n{direction:ltr;text-align:center}
+body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.seg button{min-height:38px}
+@media (hover:hover){.seg button:hover:not([aria-pressed="true"]),button.ghost:hover,nav.tabs button:hover{background:var(--track)}}
 .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--surface);gap:2px}
 .seg button{border:0;background:transparent;color:var(--fg);font:inherit;padding:6px 14px;border-radius:9px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
@@ -55,7 +64,7 @@ button.primary{font:inherit;font-weight:700;background:var(--accent);color:var(-
 button.ghost{font:inherit;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .check{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:.95rem}
-.check input{width:auto;margin-top:6px}
+.check input{width:20px;height:20px;flex:none;margin-top:4px;accent-color:var(--accent)}
 .alert{border-radius:12px;padding:12px 14px;font-size:.92rem}
 .alert.warn{background:var(--warn-bg);color:var(--warn)}
 .alert.stop{background:var(--stop-bg);color:var(--stop)}
@@ -96,13 +105,38 @@ nav.tabs{position:fixed;inset:auto 0 0 0;z-index:20;display:flex;gap:4px;backgro
 nav.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.85rem;padding:8px 2px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button span{font-size:1.2rem;line-height:1}
 nav.tabs button[aria-pressed="true"]{background:var(--track);color:var(--fg);font-weight:700}
+.install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+/* Tablet: recipes in two columns */
+@media (min-width:700px){
+  .wrap{max-width:820px}
+  #rlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #vTrack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #vTrack>section:nth-child(n+3){grid-column:1/-1}
+}
+/* Laptop and desktop: navigation on top, result beside the form */
+@media (min-width:1000px){
+  body{padding-block:calc(84px + env(safe-area-inset-top,0px)) 40px}
+  .wrap{max-width:1180px}
+  nav.tabs{inset:0 0 auto 0;border-top:0;border-bottom:1px solid var(--line);justify-content:center;padding:10px 16px}
+  nav.tabs button{flex:0 1 170px;flex-direction:row;justify-content:center;gap:8px;font-size:.95rem}
+  nav.tabs button span{font-size:1.05rem}
+  #vCalc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:16px;align-items:start}
+  #vCalc>section{grid-column:1}
+  #vCalc>#result{grid-column:2;grid-row:1/span 3;position:sticky;top:84px}
+  #rlist{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #vSources{max-width:860px;margin-inline:auto;width:100%}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>ميزان</h1>
-    <p class="sub">احسب سعراتك ووزّعها على هدفك. كل رقم مبني على مصدر علمي مذكور.</p>
+  <header class="top">
+    <div>
+      <h1>ميزان</h1>
+      <p class="sub">احسب سعراتك ووزّعها على هدفك. كل رقم مبني على مصدر علمي مذكور.</p>
+    </div>
+    <button type="button" class="ghost" id="installBtn" hidden>📲 ثبّت التطبيق</button>
   </header>
 
   <!-- CALCULATOR -->
@@ -121,9 +155,9 @@ nav.tabs button[aria-pressed="true"]{background:var(--track);color:var(--fg);fon
       <div class="row">
         <div class="field fit"><span class="lbl">الجنس</span>
           <div class="seg" role="group" aria-label="الجنس"><button type="button" id="sexM">ذكر</button><button type="button" id="sexF">أنثى</button></div></div>
-        <div class="field small"><label for="age">العمر</label><input id="age" type="number" min="10" max="100" inputmode="numeric"></div>
-        <div class="field small"><label for="height">الطول (سم)</label><input id="height" type="number" min="120" max="230" inputmode="numeric"></div>
-        <div class="field small"><label for="weight">الوزن (كجم)</label><input id="weight" type="number" min="30" max="300" step="0.1" inputmode="decimal"></div>
+        <div class="field small"><label for="age">العمر</label><input id="age" class="n" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next"></div>
+        <div class="field small"><label for="height">الطول (سم)</label><input id="height" class="n" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next"></div>
+        <div class="field small"><label for="weight">الوزن (كجم)</label><input id="weight" class="n" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next"></div>
       </div>
       <div class="field" style="margin-top:12px"><label for="pal">مستوى نشاطك اليومي <a class="ref" href="#src-fao">[٢]</a></label>
         <select id="pal">
@@ -171,6 +205,16 @@ nav.tabs button[aria-pressed="true"]{background:var(--track);color:var(--fg);fon
       <h2>المصادر</h2>
       <p class="note" style="margin-top:0">كل رقم في الحاسبة مأخوذ من أحد هذه المصادر، ومعه قوة الدليل. وما كان اختياراً من عندنا داخل نطاق المصدر، مكتوب أنه كذلك.</p>
       <div id="srcList"></div>
+    </section>
+    <section class="panel" id="install">
+      <h2>ثبّت ميزان على جهازك</h2>
+      <p class="note" style="margin-top:0">بعد التثبيت يفتح من الشاشة الرئيسية مثل أي تطبيق، ويشتغل بدون إنترنت.</p>
+      <div class="kv" style="grid-template-columns:auto 1fr;font-size:.92rem">
+        <span><b>آيفون وآيباد</b></span><span>افتحه في <b>Safari</b> ← زر المشاركة <b>⬆︎</b> ← <b>إضافة إلى الشاشة الرئيسية</b></span>
+        <span><b>أندرويد (سامسونج وغيره)</b></span><span>في <b>Chrome</b>: القائمة <b>⋮</b> ← <b>تثبيت التطبيق</b>. وفي <b>Samsung Internet</b>: القائمة <b>☰</b> ← <b>إضافة صفحة إلى</b> ← <b>الشاشة الرئيسية</b></span>
+        <span><b>كمبيوتر</b></span><span>في <b>Chrome</b> أو <b>Edge</b>: أيقونة التثبيت في آخر شريط العنوان. وفي Safari على ماك: <b>ملف ← إضافة إلى Dock</b></span>
+      </div>
+      <p class="note">ملاحظة للآيفون: بيانات التطبيق المثبّت منفصلة عن بيانات Safari، فسجّل بياناتك من داخل التطبيق بعد تثبيته.</p>
     </section>
     <section class="panel">
       <h2>تنبيه</h2>
@@ -227,7 +271,7 @@ function makeTracker(opts){
       <section class="panel"><h2>سجّل وزنك</h2>
         <div class="row">
           <div class="field"><label for="${K}d">التاريخ</label><input id="${K}d" type="date" value="${today()}"></div>
-          <div class="field small"><label for="${K}kg">الوزن (كجم)</label><input id="${K}kg" type="number" step="0.1" min="20" max="300" inputmode="decimal"></div>
+          <div class="field small"><label for="${K}kg">الوزن (كجم)</label><input id="${K}kg" class="n" type="text" inputmode="decimal" autocomplete="off"></div>
           <button class="primary" id="${K}add" type="button">سجّل</button>
         </div>
         <p class="note">قِس صباحاً بعد الحمام وقبل الأكل. ٣ قياسات أو أكثر في الأسبوع تعطي متوسطاً أدق.</p>
@@ -246,7 +290,7 @@ function makeTracker(opts){
         ${weights.length ? `<div class="log">${[...weights].sort((a, b) => a.d < b.d ? 1 : -1).map(w => `<div class="item"><span class="name num">${w.d}</span><span class="ctl"><b class="num">${fmt1(w.kg)} كجم</b><button class="x" data-wdel="${w.d}" aria-label="حذف قياس ${w.d}">×</button></span></div>`).join("")}</div>` : `<p class="empty">ابدأ بأول قياس من الأعلى.</p>`}
       </section>`;
     el.querySelector("#" + K + "add").onclick = () => {
-      const d = el.querySelector("#" + K + "d").value, kg = parseFloat(el.querySelector("#" + K + "kg").value);
+      const d = el.querySelector("#" + K + "d").value, kg = parseFloat((opts.toNum || (v => v))(el.querySelector("#" + K + "kg").value));
       if(!d || !(kg > 20 && kg < 300)) return;
       weights = weights.filter(w => w.d !== d); weights.push({d, kg}); save(); render();
     };
@@ -271,6 +315,8 @@ const SOURCES = [
 ];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
+// Accept Arabic-Indic and Persian digits and Arabic decimal separator from any keyboard.
+const toNum=v=>String(v).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-0x6F0).replace(/[\u066B,،]/g,".").replace(/[^0-9.]/g,"");
 const fmt=n=>Math.round(n).toLocaleString("ar-SA");
 const fmt1=n=>(Math.round(n*10)/10).toLocaleString("ar-SA");
 const FOOD=Object.fromEntries(DATA.foods.map(f=>[f.id,f]));
@@ -353,7 +399,7 @@ function syncInputs(){
 function update(){saveP();syncInputs();renderGoalOpts();renderResult();renderRecipes();tracker.render()}
 
 $("sexM").onclick=()=>{P.sex="m";update()};$("sexF").onclick=()=>{P.sex="f";update()};
-["age","height","weight"].forEach(k=>$(k).addEventListener("input",()=>{P[k]=$(k).value;saveP();renderResult();renderRecipes()}));
+["age","height","weight"].forEach(k=>$(k).addEventListener("input",()=>{P[k]=toNum($(k).value);saveP();renderResult();renderRecipes()}));
 $("pal").onchange=()=>{P.pal=$("pal").value;update()};$("prot").onchange=()=>{P.prot=$("prot").value;update()};
 $("gCut").onclick=()=>{P.goal="cut";update()};$("gRecomp").onclick=()=>{P.goal="recomp";update()};$("gBulk").onclick=()=>{P.goal="bulk";update()};
 document.querySelectorAll("[data-meals]").forEach(b=>b.onclick=()=>{P.meals=+b.dataset.meals;update()});
@@ -390,7 +436,7 @@ $("rcats").onclick=e=>{const c=e.target.dataset.c;if(c){rcat=c;renderRecipes()}}
 $("rlist").onchange=e=>{const i=e.target.dataset.ck;if(i!==undefined){cookN[rcat+i]=+e.target.value;renderRecipes()}};
 
 // ---- tracker
-const tracker=makeTracker({key:"mz",store,fmt,fmt1,el:$("vTrack"),
+const tracker=makeTracker({key:"mz",store,toNum,fmt,fmt1,el:$("vTrack"),
   range:()=>({cut:{label:"تنشيف: نزول ٠٫٥–١٪ من الوزن أسبوعياً"},bulk:{label:"تضخيم: زيادة ٠٫٢٥–٠٫٥٪ أسبوعياً"},recomp:{label:"ريكومب: وزن ثابت تقريباً (±٠٫٢٥٪ أسبوعياً)"}}[P.goal]),
   rule:(ch,ws)=>{const c=ch[ch.length-1].pct,pc=(c>0?"+":"")+c.toLocaleString("ar-SA",{maximumFractionDigits:2})+"٪";
     if(P.goal==="cut"){
@@ -419,6 +465,14 @@ function show(t,anchor){Object.entries(VIEWS).forEach(([b,v])=>{$(v).hidden=b!==
 Object.keys(VIEWS).forEach(b=>$(b).onclick=()=>show(b));
 document.addEventListener("click",e=>{const a=e.target.closest("[data-src]");if(a){e.preventDefault();show("tSources",a.dataset.src)}});
 update();show(store.get("mz_tab","tCalc"));
+// Install: native prompt where the browser offers one (Android, desktop Chrome/Edge); instructions elsewhere (iOS, Samsung Internet without prompt).
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let deferred=null;const ib=$("installBtn");
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+if(!standalone&&isIOS)ib.hidden=false;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone)ib.hidden=false});
+addEventListener("appinstalled",()=>{ib.hidden=true;deferred=null});
+ib.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;ib.hidden=true}else show("tSources","install")};
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
