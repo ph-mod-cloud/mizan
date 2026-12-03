@@ -8,4 +8,4 @@
 
 ---
 
-© 2026 Ph. Mahmoud Alhifdhi. جميع الحقوق محفوظة (All rights reserved). لا يُسمح بنسخ الكود أو المحتوى أو إعادة نشره بدون إذن كتابي.
+© 2026 Ph. Mahmoud Alhifdhi. All rights reserved. جميع الحقوق محفوظة ومملوكة لـ Ph. Mahmoud Alhifdhi. See [LICENSE](LICENSE).
