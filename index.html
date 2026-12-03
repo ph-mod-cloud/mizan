@@ -73,6 +73,8 @@ h3{font-size:1rem;font-weight:700;margin-bottom:6px}
 .field.small{flex:1 1 6rem}
 .field.fit{flex:0 0 auto}
 .field.fit .seg{flex-wrap:nowrap}
+.seg.segGrid{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+.seg.segGrid button{padding:7px 4px;white-space:nowrap}
 label,.lbl{font-size:.82rem;color:var(--muted);font-weight:500}
 select,input{font:inherit;font-size:16px;color:var(--fg);background:var(--surface2);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;width:100%;min-width:0;transition:border-color .15s}
 select:focus,input:focus{border-color:var(--accent);outline:none}
@@ -243,7 +245,7 @@ nav.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent
         <div class="field"><label for="prot">البروتين (جم لكل كجم من وزنك) <a class="ref" href="#src-morton">[٤]</a></label>
           <select id="prot"><option value="1.6">١٫٦</option><option value="1.8">١٫٨</option><option value="2.0">٢٫٠</option><option value="2.2">٢٫٢</option></select></div>
         <div class="field fit"><span class="lbl">عدد الوجبات</span>
-          <div class="seg" role="group" aria-label="عدد الوجبات"><button type="button" data-meals="2">٢</button><button type="button" data-meals="3">٣</button><button type="button" data-meals="4">٤</button></div></div>
+          <div class="seg" role="group" aria-label="عدد الوجبات"><button type="button" data-meals="2">٢</button><button type="button" data-meals="3">٣</button><button type="button" data-meals="4">٤</button><button type="button" data-meals="5">٥</button></div></div>
         <div class="field fit"><span class="lbl">سناك</span>
           <div class="seg" role="group" aria-label="سناك"><button type="button" id="snOn">نعم</button><button type="button" id="snOff">لا</button></div></div>
       </div>
@@ -497,16 +499,31 @@ const cats=Object.keys(DATA.recipes);let rcat=cats[0];const cookN={};
 const unitTxt=(id,g)=>{const f=FOOD[id];if(!f.unit_g)return"";const n=g/f.unit_g;return Math.abs(n*2-Math.round(n*2))<0.01?` (${fmt1(n)} ${f.unit})`:""};
 function renderRecipes(){
   const r=plan(),T=r.meal||null;
-  $("mealInfo").innerHTML=T?`<h2>حصة الوجبة الواحدة</h2><p style="margin:0" class="num"><b>${fmt(T.kcal)} سعرة</b> · <span class="mp">${fmt(T.p)} جم بروتين</span></p><p class="note">مقادير الفطور والغداء والعشاء تتعدل على هذه الحصة: مصدر البروتين يُضبط على بروتين الوجبة، والنشويات والدهون على سعراتها، والخضار ثابتة. السناكات حصص ثابتة صغيرة.</p>`
+  const mw=n=>n===2?"وجبتين":fmt(n)+" وجبات";
+  $("mealInfo").innerHTML=T?`<h2>حصتك اليوم</h2>
+    <div class="macros" style="grid-template-columns:repeat(4,1fr);margin-top:0">
+      <div class="macro"><b class="num">${fmt(r.kcal)}</b><small>سعرة</small></div>
+      <div class="macro"><b class="mp num">${fmt(r.prot)}</b><small>جم بروتين</small></div>
+      <div class="macro"><b class="mc num">${fmt(r.carb)}</b><small>جم كارب</small></div>
+      <div class="macro"><b class="mf num">${fmt(r.fat)}</b><small>جم دهون</small></div>
+    </div>
+    <p class="lbl" style="margin:14px 0 6px">قسّمها على كم وجبة؟</p>
+    <div class="row" style="gap:8px">
+      <div class="seg segGrid" role="group" aria-label="عدد الوجبات">${[2,3,4,5].map(n=>`<button type="button" data-dm="${n}" aria-pressed="${n===P.meals}">${mw(n)}</button>`).join("")}</div>
+      <div class="seg" role="group" aria-label="سناك"><button type="button" data-ds="1" aria-pressed="${P.snack}">مع سناك</button><button type="button" data-ds="0" aria-pressed="${!P.snack}">بدون</button></div>
+    </div>
+    <p class="rec num" style="margin:12px 0 0">كل وجبة: <b>${fmt(T.kcal)} سعرة</b> · <b class="mp">${fmt(T.p)} جم بروتين</b>${P.snack?`<br><small>والسناك حوالي ${fmt(r.kcal*0.1)} سعرة (١٠٪ من يومك)</small>`:""}</p>
+    <p class="note">مقادير الفطور والغداء والعشاء تحت محسوبة لوجبة وحدة من هذه القسمة: مصدر البروتين يُضبط على بروتين الوجبة، والنشويات والدهون على سعراتها، والخضار ثابتة. السناكات حصص ثابتة صغيرة.</p>`
     :`<div class="alert warn">أكمل بياناتك في «الحاسبة» أولاً، حتى تتعدل الوصفات على احتياجك. الآن تظهر بالمقادير الأساسية.</div>`;
   $("rcats").innerHTML=cats.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===rcat}">${c}</button>`).join("");
   $("rlist").innerHTML=DATA.recipes[rcat].map((rc,i)=>{const items=scaleRecipe(rc,rcat,T),s=sum(items),k=cookN[rcat+i]||1,snack=rcat==="سناك";
     return `<article class="panel rcard"><h3>${fmt(i+1)}. ${rc.name}</h3>
     <div class="m num"><b>${fmt(s.kcal)} سعرة</b><span class="mp">بروتين ${fmt(s.p)}</span><span class="mc">كارب ${fmt(s.c)}</span><span class="mf">دهون ${fmt(s.f)}</span></div>
-    ${snack?"":`<div class="cook"><label for="ck${i}">أطبخ لـ</label><select id="ck${i}" data-ck="${i}">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===k?" selected":""}>${fmt(n)} ${n===1?"وجبة":n===2?"وجبتين":"وجبات"}</option>`).join("")}</select>${k>1?`<span class="note" style="margin:0">المقادير للكمية كاملة، قسّمها على ${fmt(k)}</span>`:""}</div>`}
+    ${snack?"":`<div class="cook"><label for="ck${i}">أطبخ لـ</label><select id="ck${i}" data-ck="${i}">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===k?" selected":""}>${fmt(n)} ${n===1?"وجبة":n===2?"وجبتين":"وجبات"}</option>`).join("")}</select>${k>1?`<span class="note" style="margin:0">المقادير للكمية كاملة، قسّمها على ${fmt(k)}</span>`:""}</div>`}
     <ul>${items.map(it=>`<li><span>${FOOD[it.id].name}</span><span class="num">${fmt(it.g*k)} جم${unitTxt(it.id,it.g*k)}</span></li>`).join("")}</ul>
     ${rc.how?`<p>${rc.how}</p>`:""}</article>`}).join("");
 }
+$("mealInfo").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.dm){P.meals=+b.dataset.dm;update()}else if(b.dataset.ds){P.snack=b.dataset.ds==="1";update()}};
 $("rcats").onclick=e=>{const c=e.target.dataset.c;if(c){rcat=c;renderRecipes()}};
 $("rlist").onchange=e=>{const i=e.target.dataset.ck;if(i!==undefined){cookN[rcat+i]=+e.target.value;renderRecipes()}};
 
