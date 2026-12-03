@@ -381,7 +381,9 @@ function makeTracker(opts){
 
 // Exercise energy, shared by both apps.
 // METs: 2024 Adult Compendium of Physical Activities (Herrmann et al.). Walking/running: ACSM metabolic equations.
-// Net energy per session = (MET - 1) x kg x hours; 1 MET (rest) is removed because the baseline already counts it.
+// Net energy per session = (MET - 1) x (person's own resting kcal/hour = BMR/24) x hours.
+// Using the person's BMR instead of the standard 1 kcal/kg/h avoids the ~20% overestimate shown by Byrne 2005.
+// 1 MET (rest) is removed because the baseline already counts it.
 const ACT = {
   weights: {n: "حديد (تمارين مقاومة)", lv: [["حصة عادية: تمارين متنوعة ٨–١٥ تكرار", 3.5], ["تمارين مركبة ثقيلة: سكوات وديدلفت", 5.0], ["جهد عالي: باور ليفتنق أو بودي بلدنق", 6.0]]},
   gym: {n: "حصة نادي مختلطة (حديد + كارديو)", lv: [["حديد وكارديو في نفس الزيارة", 5.0]]},
@@ -412,8 +414,8 @@ function actMET(a){
   }
   return A.lv[Math.min(+a.l || 0, A.lv.length - 1)][1];
 }
-const actKcal = (a, kg) => Math.max(0, actMET(a) - 1) * kg * (+a.min || 0) / 60;
-const actWeekly = (list, kg) => (list || []).reduce((s, a) => s + actKcal(a, kg) * (+a.d || 0), 0);
+const actKcal = (a, rmrH) => Math.max(0, actMET(a) - 1) * rmrH * (+a.min || 0) / 60;
+const actWeekly = (list, rmrH) => (list || []).reduce((s, a) => s + actKcal(a, rmrH) * (+a.d || 0), 0);
 const actDays = list => Math.min(7, Math.max(0, ...(list || []).map(a => +a.d || 0)));
 function actWarn(a){
   const A = ACT[a.t], sp = +a.sp || 0;
@@ -422,12 +424,12 @@ function actWarn(a){
   if(+a.min > 180) return "تأكد من المدة: أكثر من ٣ ساعات للحصة.";
   return "";
 }
-// UI: list of activity rows. opts: {el, get(), set(list), kg(), toNum, fmt, onChange()}
+// UI: list of activity rows. opts: {el, get(), set(list), rmrH() (BMR/24 or 0), toNum, fmt, onChange()}
 function makeActUI(opts){
   const {el, fmt} = opts;
   const num = v => opts.toNum ? opts.toNum(v) : v;
-  const note = (a) => { const k = opts.kg(), per = k ? actKcal(a, k) : 0, w = actWarn(a);
-    return (w ? `<span style="color:var(--warn)">${w}</span><br>` : "") + (k ? `≈ <b>${fmt(per)}</b> سعرة للحصة فوق حرق الراحة، يعني <b>${fmt(per * (+a.d || 0) / 7)}</b> يومياً بالمتوسط` : "أدخل وزنك لحساب السعرات."); };
+  const note = (a) => { const k = opts.rmrH(), per = k ? actKcal(a, k) : 0, w = actWarn(a);
+    return (w ? `<span style="color:var(--warn)">${w}</span><br>` : "") + (k ? `≈ <b>${fmt(per)}</b> سعرة للحصة فوق حرق الراحة، يعني <b>${fmt(per * (+a.d || 0) / 7)}</b> يومياً بالمتوسط` : "أدخل العمر والطول والوزن لحساب السعرات."); };
   function render(){
     const L = opts.get();
     el.innerHTML = (L.length ? "" : `<p class="note" style="margin-top:0">ما فيه تمارين. إذا ما تتمرن، خلّها فاضية.</p>`) + L.map((a, i) => { const A = ACT[a.t];
@@ -476,8 +478,9 @@ const SOURCES = [
  {id:"src-iraki", t:"Iraki J, et al. Nutrition Recommendations for Bodybuilders in the Off-Season: A Narrative Review. Sports, 2019.", u:"https://pubmed.ncbi.nlm.nih.gov/31247944/", use:"في التضخيم: فائض ١٠–٢٠٪ فوق الاحتياج، وزيادة ٠٫٢٥–٠٫٥٪ من الوزن أسبوعياً للمبتدئ والمتوسط وأقل للمتقدم، ودهون ٠٫٥–١٫٥ جم/كجم (اخترنا ١٫٠)، وكربوهيدرات ٣–٥ جم/كجم على الأقل، وبروتين ٠٫٤٠–٠٫٥٥ جم/كجم في الوجبة.", lvl:"متوسط (مراجعة سردية)"},
  {id:"src-barakat", t:"Barakat C, et al. Body Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same Time? Strength Cond J, 2020.", u:"https://journals.lww.com/nsca-scj/fulltext/2020/10000/body_recomposition__can_trained_individuals_build.3.aspx", use:"بناء العضل وحرق الدهون معاً ممكن حتى عند المتمرنين. لا يوجد رقم سعرات محدد مثبت للريكومب، فاخترنا سعرات الاحتياج.", lvl:"محدود–متوسط (مراجعة)"},
  {id:"src-usda", t:"USDA FoodData Central.", u:"https://fdc.nal.usda.gov/", use:"القيم الغذائية التقريبية لكل ١٠٠ جم من الأصناف في الوصفات.", lvl:"قاعدة بيانات رسمية"},
- {id:"src-comp", t:"Herrmann SD, et al. 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. J Sport Health Sci, 2024.", u:"https://pacompendium.com/conditioning-exercise/", use:"قيم MET لكل التمارين في التطبيق مأخوذة من الجدول الرسمي (رموز 01200–01270 للدراجة، 02020–02074 للحديد والسيركت والإليبتكال والتجديف والحبل، 15040–15725 للرياضات، 18230–18240 للسباحة). البادل غير موجود في الجدول فلم نضفه. السعرات = (MET − ١) × الوزن × الساعات، ونطرح ١ لأن حرق الراحة محسوب في الحرق الأساسي. القيم متوسطات، وحرق الشخص الفعلي يختلف.", lvl:"قاعدة مرجعية"},
+ {id:"src-comp", t:"Herrmann SD, et al. 2024 Adult Compendium of Physical Activities: A third update of the energy costs of human activities. J Sport Health Sci, 2024.", u:"https://pacompendium.com/conditioning-exercise/", use:"قيم MET لكل التمارين في التطبيق مأخوذة من الجدول الرسمي (رموز 01200–01270 للدراجة، 02020–02074 للحديد والسيركت والإليبتكال والتجديف والحبل، 15040–15725 للرياضات، 18230–18240 للسباحة). البادل غير موجود في الجدول فلم نضفه. السعرات = (MET − ١) × حرق راحتك بالساعة (الحرق الأساسي ÷ ٢٤) × الساعات. استخدمنا حرق راحتك بدل الرقم القياسي (١ سعرة/كجم/ساعة) لأنه يبالغ بحوالي ٢٠٪ في المتوسط (Byrne 2005)، ونطرح ١ لأن حرق الراحة محسوب في الحرق الأساسي. القيم متوسطات، وحرق الشخص الفعلي يختلف.", lvl:"قاعدة مرجعية"},
  {id:"src-acsm", t:"American College of Sports Medicine. ACSM's Guidelines for Exercise Testing and Prescription: metabolic equations for walking and running.", u:"https://www.depts.ttu.edu/ksm/_documents/grad/acsm_comps/6c-23-2013_HFI_Metabolic_Calculations.pdf", use:"المشي: VO2 = ٠٫١×السرعة + ١٫٨×السرعة×الميلان + ٣٫٥، والجري: VO2 = ٠٫٢×السرعة + ٠٫٩×السرعة×الميلان + ٣٫٥ (السرعة بالمتر/دقيقة). معادلة المشي أدق بين ٣ و٦ كم/ساعة، ومعادلة الجري من ٨ كم/ساعة.", lvl:"معادلات مرجعية"},
+ {id:"src-byrne", t:"Byrne NM, et al. Metabolic equivalent: one size does not fit all. J Appl Physiol, 2005.", u:"https://pubmed.ncbi.nlm.nih.gov/15831804/", use:"قيمة ١ MET القياسية (٣٫٥ مل أكسجين/كجم/دقيقة أو ١ سعرة/كجم/ساعة) بالغت في حرق الراحة الفعلي بحوالي ٢٠٪ عند ٧٦٩ شخص، فنحسب سعرات التمرين على حرق راحتك المحسوب.", lvl:"متوسط (دراسة قياس)"},
 ];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
@@ -486,6 +489,7 @@ const toNum=v=>String(v).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).re
 const fmt=n=>Math.round(n).toLocaleString("ar-SA");
 const fmt1=n=>(Math.round(n*10)/10).toLocaleString("ar-SA");
 const FOOD=Object.fromEntries(DATA.foods.map(f=>[f.id,f]));
+// sex toggle also changes BMR, so exercise notes are re-rendered in update()
 const P=Object.assign({sex:"m",age:"",height:"",weight:"",pal:"1.4",acts:[{t:"weights",l:0,min:60,d:3}],goal:"cut",def:500,sur:0.1,prot:"1.8",meals:3,snack:true,screen:{}},store.get("mz_profile",{}));
 // Older versions stored a PAL that already included exercise; map it to the non-exercise baseline.
 if(!["1.4","1.6","1.8"].includes(String(P.pal)))P.pal={"1.55":"1.4","1.85":"1.6","2.2":"1.8"}[String(P.pal)]||"1.4";
@@ -504,8 +508,8 @@ function plan(){
   if(age<18) return {stop:"الحاسبة للبالغين ١٨ سنة فأكثر. احتياجات من هم أصغر تختلف حسب النمو، وتحتاج طبيب أطفال أو أخصائي تغذية."};
   if(age>100||h<120||h>230||w<30||w>300) return {stop:"تأكد من الأرقام: العمر والطول والوزن خارج النطاق المعقول."};
   const bmr=10*w+6.25*h-5*age+(P.sex==="m"?5:-161);
-  const base=+P.pal, ex=actWeekly(P.acts,w)/7, tdee=bmr*base+ex, pal=tdee/bmr;
-  const days=actDays(P.acts), dayEx=days?actWeekly(P.acts,w)/days:0;
+  const base=+P.pal, ex=actWeekly(P.acts,bmr/24)/7, tdee=bmr*base+ex, pal=tdee/bmr;
+  const days=actDays(P.acts), dayEx=days?actWeekly(P.acts,bmr/24)/days:0;
   let kcal, rateTxt, notes=[];
   if(pal>2.4) notes.push(`مجموع نشاطك يساوي ${fmt1(pal)} × الحرق الأساسي، وهذا أعلى من ٢٫٤، الحد الأعلى للنشاط اللي يقدر الشخص يستمر عليه في تقرير FAO ${R("src-fao")}. راجع مدد التمارين وعدد الأيام.`);
   if(P.goal==="cut"){kcal=tdee-P.def;rateTxt=`نزول ٠٫٥–١٪ من وزنك أسبوعياً (${fmt1(w*0.005)}–${fmt1(w*0.01)} كجم) ${R("src-helms")}${R("src-garthe")}`}
@@ -576,10 +580,10 @@ function syncInputs(){
   $("snOn").setAttribute("aria-pressed",P.snack);$("snOff").setAttribute("aria-pressed",!P.snack);
   ["preg","kid","ins","ed"].forEach(k=>$("s_"+k).checked=!!P.screen[k]);
 }
-function update(){saveP();syncInputs();renderGoalOpts();renderResult();renderRecipes();tracker.render()}
+function update(){saveP();syncInputs();renderGoalOpts();renderResult();renderRecipes();tracker.render();if(typeof actUI!=="undefined")actUI.render()}
 
 $("sexM").onclick=()=>{P.sex="m";update()};$("sexF").onclick=()=>{P.sex="f";update()};
-["age","height","weight"].forEach(k=>$(k).addEventListener("input",()=>{P[k]=toNum($(k).value);saveP();renderResult();renderRecipes();if(k==="weight")actUI.render()}));
+["age","height","weight"].forEach(k=>$(k).addEventListener("input",()=>{P[k]=toNum($(k).value);saveP();renderResult();renderRecipes();actUI.render()}));
 $("pal").onchange=()=>{P.pal=$("pal").value;update()};$("prot").onchange=()=>{P.prot=$("prot").value;update()};
 $("gCut").onclick=()=>{P.goal="cut";update()};$("gRecomp").onclick=()=>{P.goal="recomp";update()};$("gBulk").onclick=()=>{P.goal="bulk";update()};
 document.querySelectorAll("[data-meals]").forEach(b=>b.onclick=()=>{P.meals=+b.dataset.meals;update()});
@@ -631,7 +635,7 @@ $("rcats").onclick=e=>{const c=e.target.dataset.c;if(c){rcat=c;renderRecipes()}}
 $("rlist").onchange=e=>{const i=e.target.dataset.ck;if(i!==undefined){cookN[rcat+i]=+e.target.value;renderRecipes()}};
 
 // ---- exercise
-const actUI=makeActUI({el:$("acts"),get:()=>P.acts,set:L=>{P.acts=L},kg:()=>+P.weight||0,toNum,fmt,onChange:()=>{saveP();renderResult();renderRecipes()}});
+const actUI=makeActUI({el:$("acts"),get:()=>P.acts,set:L=>{P.acts=L},rmrH:()=>{const w=+P.weight,h=+P.height,a=+P.age;return w&&h&&a?(10*w+6.25*h-5*a+(P.sex==="m"?5:-161))/24:0},toNum,fmt,onChange:()=>{saveP();renderResult();renderRecipes()}});
 // ---- tracker
 const tracker=makeTracker({key:"mz",store,toNum,fmt,fmt1,el:$("vTrack"),
   range:()=>({cut:{label:"تنشيف: نزول ٠٫٥–١٪ من الوزن أسبوعياً"},bulk:{label:"تضخيم: زيادة ٠٫٢٥–٠٫٥٪ أسبوعياً"},recomp:{label:"ريكومب: وزن ثابت تقريباً (±٠٫٢٥٪ أسبوعياً)"}}[P.goal]),
