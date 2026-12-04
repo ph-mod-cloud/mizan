@@ -174,6 +174,39 @@ nav.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent
 .hero-avg b{color:var(--hero-fg)}
 .act{padding:12px 0;border-top:1px dashed var(--line)}
 .act:first-child{border-top:0;padding-top:0}
+/* Workout */
+.wk-seg{grid-template-columns:repeat(3,1fr)!important}
+.wk-plan{margin:12px 0 0;font-family:var(--display);font-size:1.1rem}
+.wk-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wk-day{border:1px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:3px;min-width:0}
+.wk-day span{font-size:.72rem;color:var(--muted)}
+.wk-day b{font-size:.82rem;line-height:1.25}
+.wk-day small{font-size:.68rem;color:var(--muted)}
+.wk-day.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.wk-day.on span,.wk-day.on small{color:var(--accent-ink);opacity:.8}
+.wk-tag{font-size:.75rem;font-weight:700;background:var(--track);border-radius:999px;padding:2px 10px;vertical-align:middle;margin-inline-start:6px}
+.wk-ex{border-top:1px solid var(--line)}
+.wk-ex summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer}
+.wk-ex summary::-webkit-details-marker{display:none}
+.wk-num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--track);display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.wk-name{flex:1;font-weight:700;min-width:0}
+.wk-sr{flex:none;font-weight:700;color:var(--accent-text);font-size:.9rem}
+.wk-ex[open] .wk-num{background:var(--accent);color:var(--accent-ink)}
+.wk-body{padding:0 0 12px 0;padding-inline-start:36px;font-size:.92rem}
+.wk-body p{margin:8px 0}
+.wk-chips{display:flex;flex-wrap:wrap;gap:6px}
+.wk-chips span{background:var(--track);border-radius:999px;padding:3px 10px;font-size:.8rem}
+.wk-alt-h{font-weight:700;margin-bottom:4px!important}
+.wk-alt{margin:0;padding-inline-start:18px}
+.wk-alt li{margin:4px 0}
+.wk-vol{display:grid;gap:8px}
+.wk-vol>div{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:8px;font-size:.88rem}
+.wk-bar{height:10px;border-radius:999px;background:var(--track);overflow:hidden}
+.wk-bar i{display:block;height:100%;background:var(--warn);border-radius:999px}
+.wk-bar i.ok{background:var(--accent)}
+.wk-rules p{margin:10px 0;line-height:1.7}
+@media (max-width:520px){.wk-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1000px){#vWork{max-width:900px;margin-inline:auto;width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Tablet */
 @media (min-width:700px){
@@ -277,6 +310,9 @@ nav.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent
     <p class="note">اللحم والدجاج والرز والبطاطس والمكرونة والبرغل والعدس توزن <b>نيئة</b> قبل الطبخ. القيم الغذائية تقريبية من جداول التركيب الغذائي القياسية (USDA)، وتختلف قليلاً حسب المنتج.</p>
   </div>
 
+  <!-- WORKOUT -->
+  <div id="vWork" class="stack" hidden></div>
+
   <!-- TRACK -->
   <div id="vTrack" class="stack" hidden></div>
 
@@ -311,6 +347,7 @@ nav.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent
 <nav class="tabs" aria-label="الأقسام">
   <button type="button" id="tCalc"><span>⚖️</span>الحاسبة</button>
   <button type="button" id="tRecipes"><span>🍽️</span>الوصفات</button>
+  <button type="button" id="tWork"><span>🏋️</span>التمرين</button>
   <button type="button" id="tTrack"><span>📉</span>المتابعة</button>
   <button type="button" id="tSources"><span>📚</span>المصادر</button>
 </nav>
@@ -471,6 +508,154 @@ function makeActUI(opts){
     if(e.target.dataset.del !== undefined){ L.splice(+e.target.dataset.del, 1); opts.set(L); opts.onChange(); render(); }
     else if(e.target.hasAttribute("data-addact")){ L.push({t: "weights", l: 0, min: 60, d: 3}); opts.set(L); opts.onChange(); render(); }
   });
+  return {render};
+}
+
+// Hypertrophy training programs, shared by both apps.
+// Evidence: see WK_SRC. Numbers are chosen inside the ranges those sources support; practical choices are labelled.
+const WK_MUS = {chest:"صدر", back:"ظهر", sdelt:"كتف جانبي", fdelt:"كتف أمامي", rdelt:"كتف خلفي", quads:"فخذ أمامي", hams:"فخذ خلفي", glutes:"مؤخرة (جلوتس)", calves:"سمانة", biceps:"باي", triceps:"تراي", abs:"بطن"};
+// e: [name, sets, reps, rest seconds, RIR, muscles {key: 1 direct / 0.5 indirect}, how-to, alternatives [[name, why]]]
+const WK_EX = {
+  bench:   ["بنش برس بالبار", 3, "٦–١٠", 150, "١–٢", {chest:1, triceps:.5, fdelt:.5}, "انزل بالبار لمنتصف الصدر بتحكم، لوحي الكتف مضمومة للخلف، والقدم ثابتة على الأرض.", [["بنش دمبل", "مدى حركة أطول وكل يد تشتغل لحالها."], ["جهاز ضغط الصدر", "أأمن بدون مساعد، وممتاز لقرب الفشل."]]],
+  incDb:   ["ضغط دمبل على بنش مائل (٣٠°)", 3, "٨–١٢", 120, "١–٢", {chest:1, fdelt:.5, triceps:.5}, "زاوية ٣٠ درجة تركّز على أعلى الصدر. انزل حتى تحس بتمدد في الصدر.", [["بنش مائل بالبار", "تقدر تحمّل وزن أكثر."], ["جهاز صدر مائل أو سميث مائل", "ثبات أعلى وتركيز على العضلة."]]],
+  fly:     ["فلاي بالكيبل", 3, "١٠–١٥", 90, "٠–١", {chest:1}, "كوع مثني قليل وثابت، وضم اليدين قدّام الصدر كأنك تحضن شجرة.", [["جهاز البك دك (Pec Deck)", "نفس الحركة وأسهل في الثبات."], ["فلاي دمبل على بنش", "يعطي تمدد قوي أسفل الحركة، خفّف الوزن."]]],
+  dip:     ["متوازي (Dips)", 2, "٨–١٢", 120, "١–٢", {chest:1, triceps:.5, fdelt:.5}, "ميل خفيف للأمام يركّز على الصدر. انزل لين الكتف بمستوى الكوع تقريباً.", [["جهاز المتوازي المساعد", "إذا ما تقدر على وزن جسمك."], ["ضغط على الأرض (Push-up)", "بديل بدون أجهزة، زِد التكرار أو ارفع القدم."]]],
+  row:     ["سحب بالبار منحني (Barbell Row)", 3, "٦–١٠", 150, "١–٢", {back:1, rdelt:.5, biceps:.5}, "ظهر مستقيم ومنحني حوالي ٤٥°، اسحب البار لأسفل البطن واعصر لوحي الكتف.", [["سحب على بنش مائل بالصدر (Chest-supported Row)", "يريّح أسفل الظهر."], ["تي بار رو", "قبضة مريحة ووزن ثقيل."]]],
+  cRow:    ["سحب أرضي بالكيبل (Seated Cable Row)", 3, "٨–١٢", 120, "١–٢", {back:1, rdelt:.5, biceps:.5}, "صدر مرفوع، اسحب للبطن وخلّ الكوع قريب من الجسم، وارجع بتمدد كامل.", [["سحب دمبل بيد واحدة", "يشتغل كل جانب لحاله ويكشف الضعف."], ["جهاز السحب (Machine Row)", "ثبات أعلى وسهل التدرّج."]]],
+  pulldown:["سحب أمامي (Lat Pulldown)", 3, "٨–١٢", 120, "١–٢", {back:1, biceps:.5}, "اسحب البار لأعلى الصدر والكوع للأسفل وللخلف، بدون ما ترجع بجسمك كثير.", [["عقلة (Pull-up)", "أقوى تمرين للظهر بوزن الجسم."], ["عقلة بالجهاز المساعد", "إذا العقلة صعبة عليك."]]],
+  pullup:  ["عقلة بقبضة واسعة أو مساعدة", 3, "٦–١٢", 120, "١–٢", {back:1, biceps:.5}, "ابدأ من تعليقة كاملة واسحب لين الذقن فوق البار. إذا ما تقدر، استخدم جهاز المساعدة.", [["سحب أمامي بقبضة ضيقة", "أسهل ويسمح تزيد الوزن تدريجياً."], ["سحب بالكيبل بذراع واحدة", "مدى أطول لكل جانب."]]],
+  ohp:     ["ضغط كتف بالدمبل جالس", 3, "٨–١٢", 120, "١–٢", {fdelt:1, sdelt:.5, triceps:.5}, "الظهر مسنود، انزل لين الدمبل بمستوى الأذن، وادفع للأعلى بدون قفل قوي للكوع.", [["جهاز ضغط الكتف", "ثبات أعلى."], ["ضغط عسكري بالبار واقف", "يشغّل الجذع أكثر، يحتاج تكنيك."]]],
+  lat:     ["رفرفة جانبي بالكيبل", 3, "١٢–٢٠", 75, "٠–١", {sdelt:1}, "ارفع اليد للجانب لين مستوى الكتف، الكوع مثني قليل، والنزول بطيء.", [["رفرفة جانبي بالدمبل", "أبسط ومتوفر في كل نادي."], ["جهاز الرفرفة الجانبي", "ثبات ممتاز."]]],
+  rear:    ["رفرفة خلفي بالجهاز (Reverse Pec Deck)", 3, "١٢–٢٠", 75, "٠–١", {rdelt:1}, "افتح اليدين للخلف بخط الكتف، لا تعصر لوحي الكتف كثير عشان يشتغل الكتف الخلفي.", [["فيس بول بالكيبل", "يشغّل الكتف الخلفي وعضلات أعلى الظهر."], ["رفرفة خلفي بالدمبل منحني", "بدون أجهزة."]]],
+  curl:    ["باي بالبار EZ", 3, "٨–١٢", 90, "٠–١", {biceps:1}, "الكوع ثابت جنب الجسم، ارفع بدون مرجحة، والنزول ٢–٣ ثواني.", [["باي دمبل بالتبادل", "كل يد لحالها مع لف الرسغ."], ["باي بالكيبل", "شد ثابت طوال الحركة."]]],
+  incCurl: ["باي دمبل على بنش مائل", 2, "١٠–١٥", 90, "٠–١", {biceps:1}, "الذراع خلف الجسم يعطي تمدد أكبر للباي. وزن أخف من العادي.", [["باي بالكيبل من الخلف (Bayesian Curl)", "تمدد مشابه مع شد ثابت."], ["باي واعظ (Preacher)", "يمنع الغش بالجسم."]]],
+  hammer:  ["باي مطرقة (Hammer Curl)", 2, "١٠–١٥", 75, "٠–١", {biceps:1}, "قبضة محايدة (الإبهام للأعلى)، يقوّي الساعد وعضلة البراكياليس.", [["مطرقة بالحبل في الكيبل", "شد ثابت."], ["باي عكسي بالبار", "يركّز على الساعد."]]],
+  push:    ["تراي بالكيبل (Pushdown)", 3, "١٠–١٥", 75, "٠–١", {triceps:1}, "الكوع ثابت جنب الجسم، افرد الذراع كامل واعصر تحت.", [["تراي بالحبل", "يسمح بفتح اليدين آخر الحركة."], ["تراي بالدمبل خلف الرأس", "بديل بدون كيبل."]]],
+  ohExt:   ["تراي فوق الرأس بالكيبل", 3, "١٠–١٥", 75, "٠–١", {triceps:1}, "الذراع فوق الرأس تمدّ الرأس الطويل للتراي. انزل ببطء لين تحس بالتمدد.", [["فرنسي بالبار EZ (Skull Crusher)", "تمرين كلاسيكي قوي، حافظ على الكوع."], ["تراي دمبل فوق الرأس", "بدون كيبل."]]],
+  squat:   ["سكوات بالبار", 3, "٦–١٠", 180, "١–٣", {quads:1, glutes:1}, "قدم بعرض الكتف، انزل لين الفخذ موازي للأرض أو أعمق إذا الحركة نظيفة، والصدر مرفوع.", [["هاك سكوات", "ثبات أعلى ويركّز على الفخذ الأمامي."], ["ليق برس", "أأمن للظهر ويسمح بوزن عالي."]]],
+  hack:    ["هاك سكوات أو بندلوم سكوات", 3, "٨–١٢", 150, "١–٢", {quads:1, glutes:.5}, "انزل لعمق كامل بتحكم، والركبة تتحرك للأمام بحرية.", [["ليق برس", "بديل متوفر."], ["سكوات بالسميث", "ثبات أعلى من البار الحر."]]],
+  lpress:  ["ليق برس", 3, "١٠–١٢", 120, "١–٢", {quads:1, glutes:.5}, "انزل لين الركبة قريبة من الصدر بدون ما يرتفع أسفل الظهر عن المقعد.", [["سكوات بلغاري بالدمبل", "قدم واحدة، يكشف الفرق بين الرجلين."], ["لنجز مشي بالدمبل", "بدون أجهزة."]]],
+  split:   ["سكوات بلغاري بالدمبل", 3, "٨–١٢ لكل رجل", 90, "١–٢", {quads:1, glutes:1}, "الرجل الخلفية على بنش، انزل عمودي. ميل الجذع للأمام يشغّل المؤخرة أكثر.", [["لنجز مشي", "نفس العضلات."], ["ستيب أب على صندوق", "أسهل في التوازن."]]],
+  rdl:     ["رومانيان ديدلفت (RDL)", 3, "٨–١٠", 150, "١–٢", {hams:1, glutes:1}, "ارجع بالحوض للخلف والركبة مثنية قليل، انزل لين تحس بتمدد قوي خلف الفخذ، والظهر مستقيم.", [["RDL بالدمبل", "أسهل في التحكم."], ["ظهر ٤٥° (Back Extension)", "يشغّل الخلفي والمؤخرة بضغط أقل على الظهر."]]],
+  dead:    ["ديدلفت بالبار السداسي (Trap Bar)", 3, "٦–٨", 180, "٢–٣", {glutes:1, hams:.5, quads:.5, back:.5}, "ادفع الأرض برجلك والظهر مستقيم. خلّ ٢–٣ تكرارات بالاحتياط لأنه مرهق.", [["ديدلفت عادي", "إذا ما فيه بار سداسي."], ["هيب ثرست بالبار", "يركّز على المؤخرة بإجهاد أقل."]]],
+  sCurl:   ["ليق كيرل جالس", 3, "١٠–١٥", 90, "٠–١", {hams:1}, "النسخة الجالسة تمدّ الخلفي أكثر من النايمة. انزل ببطء.", [["ليق كيرل نايم", "متوفر أكثر."], ["نورديك كيرل", "بدون جهاز وصعب، ابدأ بالمساعدة."]]],
+  lCurl:   ["ليق كيرل نايم", 3, "١٠–١٥", 90, "٠–١", {hams:1}, "الحوض ملتصق بالجهاز، اسحب الكعب للمؤخرة.", [["ليق كيرل جالس", "تمدد أكبر."], ["كيرل على الكرة السويسرية", "بدون جهاز."]]],
+  ext:     ["رفرفة أمامي (Leg Extension)", 3, "١٢–١٥", 75, "٠–١", {quads:1}, "افرد الركبة كامل واعصر ثانية فوق، والنزول بطيء.", [["سيسي سكوات", "بدون جهاز."], ["رفرفة أمامي برجل وحدة", "يعالج فرق القوة بين الرجلين."]]],
+  calf:    ["سمانة واقف", 3, "١٠–١٥", 60, "٠–١", {calves:1}, "انزل لتمدد كامل ووقفة ثانية تحت، ثم ارتفع لأعلى نقطة.", [["سمانة على الليق برس", "متوفر في كل نادي."], ["سمانة بالدمبل على درجة", "بدون أجهزة."]]],
+  calfS:   ["سمانة جالس", 3, "١٢–٢٠", 60, "٠–١", {calves:1}, "الركبة مثنية تشغّل عضلة السوليس تحت السمانة.", [["سمانة واقف", "يشغّل الجزء الأعلى."], ["سمانة بالسميث جالس", "بديل للجهاز."]]],
+  crunch:  ["كرنش بالكيبل", 3, "١٠–١٥", 60, "٠–١", {abs:1}, "لفّ الجذع للأسفل وقرّب الصدر من الحوض، لا تسحب بيدك.", [["رفع الرجلين معلّق", "يشغّل البطن السفلي."], ["كرنش على الأرض بوزن", "بدون كيبل."]]],
+  legRaise:["رفع الركبة معلّق", 3, "١٠–١٥", 60, "٠–١", {abs:1}, "ارفع الحوض مع الركبة، بدون مرجحة.", [["رفع الرجلين على الأرض", "أسهل."], ["بلانك ٣٠–٦٠ ثانية", "ثبات الجذع."]]],
+};
+const WK_DAYS = {
+  UA: {n:"علوي A", tag:"ثقيل", ex:["bench:4", "row", "ohp", "pulldown", "lat:4", "curl", "push"]},
+  LA: {n:"سفلي A", tag:"ثقيل", ex:["squat", "rdl", "lpress", "sCurl", "calf:4", "crunch"]},
+  UB: {n:"علوي B", tag:"حجم", ex:["incDb:4", "pullup", "cRow", "fly", "lat", "rear", "incCurl", "ohExt"]},
+  LB: {n:"سفلي B", tag:"حجم", ex:["dead", "hack", "split", "lCurl", "ext", "calfS:4", "legRaise"]},
+  // "id:n" overrides the number of sets: PPL trains each muscle once a week, so it needs more sets per session.
+  PU: {n:"دفع (Push)", tag:"صدر، كتف، تراي", ex:["bench:4", "incDb", "ohp", "fly", "lat:5", "push", "ohExt"]},
+  PL: {n:"سحب (Pull)", tag:"ظهر، كتف خلفي، باي", ex:["pullup:4", "row", "cRow", "rear:4", "curl", "hammer:3"]},
+  LG: {n:"رجل (Legs)", tag:"فخذ، مؤخرة، سمانة، بطن", ex:["squat:4", "rdl:4", "lpress", "sCurl:4", "ext", "calf:4", "crunch"]},
+};
+// Week pattern: 1 = training slot, 0 = rest. Rest days between sessions on purpose.
+const WK_PLANS = {
+  2: {n:"يومين: علوي / سفلي", pat:[1,0,0,1,0,0,0], days:["UA","LA"], note:"كل عضلة تتمرن مرة بالأسبوع. هذا يعطي نتيجة، لكن تمرين العضلة مرتين بالأسبوع أفضل للبناء [٢]. إذا تقدر، أضف يوم ثالث أو بدّل بين A وB كل أسبوع."},
+  3: {n:"٣ أيام: دفع / سحب / رجل", pat:[1,0,1,0,1,0,0], days:["PU","PL","LG"], note:"يوم راحة بعد كل حصة. كل عضلة مرة بالأسبوع بحجم أعلى في الحصة. إذا بغيت تمرّن كل عضلة مرتين بالأسبوع، انتقل لـ ٤ أيام علوي/سفلي."},
+  4: {n:"٤ أيام: علوي / سفلي", pat:[1,1,0,1,1,0,0], days:["UA","LA","UB","LB"], note:"يومين تمرين، يوم راحة، يومين تمرين، يومين راحة. كل عضلة مرتين بالأسبوع، وهذا الأفضل حسب الأدلة [٢]."},
+};
+const WK_WD = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const WK_SRC = [
+  {t:"ACSM 2026 Position Stand (umbrella review): Resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults.", u:"https://acsm.org/wp-content/uploads/2026/03/Pronouncement-ppt-deck_resistance-training-ps.pdf", use:"للبناء العضلي: ١٠ مجموعات أو أكثر لكل عضلة بالأسبوع، مع علاقة جرعة واستجابة.", lvl:"قوي (مراجعة شاملة لتحاليل جامعة)"},
+  {t:"Schoenfeld BJ, Ogborn D, Krieger JW. Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy: A Systematic Review and Meta-Analysis. Sports Med, 2016.", u:"https://pubmed.ncbi.nlm.nih.gov/27102172/", use:"تمرين العضلة مرتين بالأسبوع أعطى نمو أكبر من مرة وحدة.", lvl:"قوي (تحليل جامع)"},
+  {t:"Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis. J Sports Sci, 2017.", u:"https://pubmed.ncbi.nlm.nih.gov/27433992/", use:"كل ما زادت المجموعات الأسبوعية زاد النمو، ووضوح العلاقة كان لين حوالي ١٠ مجموعات بالأسبوع.", lvl:"قوي (تحليل جامع)"},
+  {t:"Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL. Loading Recommendations for Muscle Strength, Hypertrophy, and Local Endurance: A Re-Examination of the Repetition Continuum. Sports, 2021.", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/", use:"البناء العضلي يصير على مدى واسع من التكرارات إذا كانت المجموعة قريبة من الفشل. اخترنا ٦–١٢ للمركّبة و١٠–٢٠ للعزل لأنها عملية.", lvl:"متوسط (مراجعة)"},
+  {t:"Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ. Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy: A Systematic Review with Meta-analysis. Sports Med, 2023.", u:"https://pubmed.ncbi.nlm.nih.gov/36334240/", use:"الوصول للفشل التام أعطى فرق بسيط جداً، والنمو يزيد كل ما قربت من الفشل. لذلك نستخدم RIR ٠–٣ (تكرارات بالاحتياط).", lvl:"قوي (تحليل جامع)"},
+  {t:"Singer A, et al. Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy. Front Sports Act Living, 2024.", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/", use:"راحة أكثر من ٦٠ ثانية أفضل قليلاً للنمو، وفوق ٩٠ ثانية ما فيه فرق واضح. الراحة الأطول للتمارين الثقيلة اختيار عملي منّا عشان تحافظ على الأداء.", lvl:"متوسط (تحليل جامع بايزي)"},
+  {t:"Krzysztofik M, et al. Maximizing Muscle Hypertrophy: A Systematic Review of Advanced Resistance Training Techniques and Methods. Int J Environ Res Public Health, 2019.", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC6950543/", use:"تقنيات مثل Rest-Pause والدروب سِت والسوبر سِت توفّر وقت وتعطي نتائج مشابهة للمجموعات العادية.", lvl:"متوسط (مراجعة منهجية)"},
+  {t:"Tsartsapakis I, Zafeiroudi A, Kouthouris C. Effects of Advanced Resistance Training Systems on Muscle Hypertrophy and Strength in Recreationally Trained Adults: A Systematic Review and Meta-Analysis. J Funct Morphol Kinesiol, 2026.", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12922048/", use:"الأنظمة المتقدمة ما تفوقت على التقليدية في البناء العضلي (أثر شبه صفر)، لذلك هي اختيارية.", lvl:"قوي (تحليل جامع)"},
+  {t:"Optimizing Resistance Training Technique to Maximize Muscle Hypertrophy: A Narrative Review. J Funct Morphol Kinesiol, 2024.", u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC10801605/", use:"التكنيك: مدى حركة كامل، تحكّم في النزول، وتركيز على تمدد العضلة.", lvl:"متوسط (مراجعة سردية)"},
+];
+// Exercise record with this day's set count applied.
+const wkEx = s => { const [id, n] = s.split(":"), e = WK_EX[id].slice(); if(n) e[1] = +n; return e; };
+function makeWorkout(opts){
+  const {el, store, fmt} = opts, K = opts.key;
+  let S = Object.assign({days:4, start:0, open:{}}, store.get(K, {}));
+  const save = () => store.set(K, {days:S.days, start:S.start});
+  const ar = n => (+n).toLocaleString("ar-SA");
+  const ref = i => `<a class="ref" href="#wk-src-${i}" data-wkref="${i}">[${ar(i)}]</a>`;
+  const exLine = (id, k) => { const e = wkEx(id);
+    return `<details class="wk-ex"><summary><span class="wk-num">${ar(k + 1)}</span><span class="wk-name">${e[0]}</span><span class="wk-sr">${ar(e[1])} × ${e[2]}</span></summary>
+      <div class="wk-body">
+        <div class="wk-chips"><span>المجموعات: <b>${ar(e[1])}</b></span><span>التكرار: <b>${e[2]}</b></span><span>الراحة: <b>${e[3] >= 120 ? ar(e[3] / 60) + " د" : ar(e[3]) + " ث"}</b></span><span>RIR: <b>${e[4]}</b></span></div>
+        <p>${e[6]}</p>
+        <p class="wk-alt-h">البدائل:</p>
+        <ul class="wk-alt">${e[7].map(a => `<li><b>${a[0]}</b>: ${a[1]}</li>`).join("")}</ul>
+      </div></details>`; };
+  const dayMin = d => Math.round(8 + WK_DAYS[d].ex.reduce((s, id) => { const e = wkEx(id); return s + e[1] * (45 + e[3]); }, 0) / 60);
+  function volume(plan){
+    const v = {}; plan.days.forEach(d => WK_DAYS[d].ex.forEach(id => { const e = wkEx(id); Object.entries(e[5]).forEach(([m, f]) => v[m] = (v[m] || 0) + e[1] * f); }));
+    return v;
+  }
+  function render(){
+    const plan = WK_PLANS[S.days]; let di = 0;
+    const week = plan.pat.map((p, i) => ({wd:WK_WD[(S.start + i) % 7], d: p ? plan.days[di++] : null}));
+    const vol = volume(plan), mins = plan.days.map(dayMin), avgMin = Math.round(mins.reduce((a, b) => a + b, 0) / mins.length);
+    el.innerHTML = `
+    <section class="panel">
+      <h2>برنامجك للبناء العضلي</h2>
+      <p class="note" style="margin-top:0">اختار كم يوم تقدر تتمرن، ويوم البداية. البرنامج مبني على أدلة علمية حديثة، والأرقام اللي اخترناها داخل نطاقها مكتوب أنها اختيار عملي.</p>
+      <div class="field"><label>أيام التمرين بالأسبوع</label>
+        <div class="seg segGrid wk-seg" role="group">${[2, 3, 4].map(n => `<button type="button" data-wkdays="${n}" aria-pressed="${S.days === n}">${ar(n)} أيام</button>`).join("")}</div></div>
+      <div class="field" style="margin-top:10px"><label for="wkStart">أول يوم تمرين</label>
+        <select id="wkStart">${WK_WD.map((w, i) => `<option value="${i}"${i === S.start ? " selected" : ""}>${w}</option>`).join("")}</select></div>
+      <p class="wk-plan"><b>${plan.n}</b></p>
+      <p class="note">${plan.note.replace(/\[٢\]/g, ref(2))}</p>
+    </section>
+    <section class="panel">
+      <h2>الجدول الأسبوعي</h2>
+      <div class="wk-week">${week.map(w => `<div class="wk-day${w.d ? " on" : ""}"><span>${w.wd}</span><b>${w.d ? WK_DAYS[w.d].n : "راحة"}</b>${w.d ? `<small>≈ ${ar(dayMin(w.d))} دقيقة</small>` : `<small>مشي خفيف وتمدد</small>`}</div>`).join("")}</div>
+      ${opts.onUse ? `<button type="button" class="ghost" id="wkUse" style="margin-top:12px">⚡ احسب هذا البرنامج في سعراتي (${ar(S.days)} أيام × ${ar(avgMin)} دقيقة)</button><p class="note" id="wkUsed" hidden></p>` : ""}
+    </section>
+    ${plan.days.map(d => `<section class="panel wk-session">
+      <h2>${WK_DAYS[d].n} <span class="wk-tag">${WK_DAYS[d].tag}</span></h2>
+      <p class="note" style="margin-top:0">≈ ${ar(dayMin(d))} دقيقة مع الإحماء. اضغط على أي تمرين للشرح والبدائل.</p>
+      ${WK_DAYS[d].ex.map(exLine).join("")}
+    </section>`).join("")}
+    <section class="panel">
+      <h2>المجموعات الأسبوعية لكل عضلة</h2>
+      <p class="note" style="margin-top:0">المباشر يُحسب مجموعة كاملة، وغير المباشر نص مجموعة. الهدف للبناء: ١٠ أو أكثر ${ref(1)}${ref(3)}.</p>
+      <div class="wk-vol">${Object.keys(WK_MUS).filter(m => vol[m]).map(m => { const v = Math.round(vol[m] * 2) / 2, ok = v >= 10;
+        return `<div><span>${WK_MUS[m]}</span><div class="wk-bar"><i style="width:${Math.min(100, v / 20 * 100)}%" class="${ok ? "ok" : ""}"></i></div><b>${v.toLocaleString("ar-SA")}</b></div>`; }).join("")}</div>
+      ${S.days === 2 ? `<p class="note">في نظام اليومين أغلب العضلات أقل من ١٠ مجموعات. هذا يبني عضل، بس أبطأ. لما تقدر، انتقل لـ ٣ أو ٤ أيام.</p>` : ""}
+    </section>
+    <section class="panel">
+      <h2>نظام التدريب</h2>
+      <div class="wk-rules">
+        <p><b>١. الإحماء:</b> ٥ دقايق كارديو خفيف، ثم مجموعتين خفيفة (حوالي ٥٠٪ ثم ٧٠٪ من وزن العمل) لأول تمرين في الحصة. <span class="lvl">اختيار عملي</span></p>
+        <p><b>٢. الجولات (المجموعات):</b> مجموعات مستقيمة: تخلّص كل مجموعات التمرين قبل اللي بعده. الأعداد مكتوبة لكل تمرين، والمجموع الأسبوعي ١٠ أو أكثر لكل عضلة في نظام ٣ و٤ أيام ${ref(1)}${ref(3)}.</p>
+        <p><b>٣. التكرارات:</b> ٦–١٠ للتمارين المركّبة الثقيلة، ٨–١٥ للمساعدة، ١٢–٢٠ لتمارين العزل الصغيرة. كلها تبني عضل إذا كانت قريبة من الفشل ${ref(4)}.</p>
+        <p><b>٤. القرب من الفشل (RIR):</b> RIR يعني كم تكرار باقي عندك قبل ما تعجز. خلّ ١–٣ في التمارين المركّبة (أأمن)، و٠–١ في العزل. الفشل التام مو ضروري ${ref(5)}.</p>
+        <p><b>٥. الراحة:</b> ٢–٣ دقايق للمركّبة، و٦٠–٩٠ ثانية للعزل. أقل من دقيقة يقلل النمو قليلاً ${ref(6)}.</p>
+        <p><b>٦. التكنيك:</b> نزول بتحكم ٢–٣ ثواني، مدى حركة كامل، وتركيز على التمدد في أسفل الحركة ${ref(9)}.</p>
+        <p><b>٧. التدرّج (Double Progression):</b> لما توصل أعلى رقم في مدى التكرار بكل المجموعات وبنفس RIR، زِد الوزن ٢٫٥–٥٪ وارجع لأقل رقم في المدى. سجّل أوزانك كل حصة. <span class="lvl">اختيار عملي</span></p>
+        <p><b>٨. المبتدئ:</b> أول أسبوعين نقّص مجموعة من كل تمرين وخلّ RIR ٣ لين تتعلم الحركة. <span class="lvl">اختيار عملي</span></p>
+        <p><b>٩. أسبوع تخفيف:</b> كل ٦–٨ أسابيع، أو إذا الأداء نزل أسبوعين ورا بعض، نقّص المجموعات للنص لمدة أسبوع. <span class="lvl">اختيار عملي</span></p>
+        <p><b>١٠. تقنيات متقدمة (اختيارية):</b> Rest-Pause أو دروب سِت على آخر مجموعة من تمرين عزل يوفّر وقت، لكنه ما يتفوق على المجموعات العادية في البناء ${ref(7)}${ref(8)}.</p>
+      </div>
+      <p class="note">⚠️ إذا عندك مرض قلب أو ضغط غير منتظم أو إصابة، أو تحس بألم في الصدر أو دوخة أثناء التمرين، وقّف وراجع الطبيب قبل ما تكمّل. الألم الحاد في المفصل يعني بدّل التمرين بأحد البدائل.</p>
+    </section>
+    <section class="panel">
+      <h2>مصادر البرنامج</h2>
+      ${WK_SRC.map((s, i) => `<div class="src" id="wk-src-${i + 1}"><p><b>[${ar(i + 1)}]</b> ${s.t}</p><p>${s.use} <span class="lvl">${s.lvl}</span></p><p><a href="${s.u}" target="_blank" rel="noopener">${s.u}</a></p></div>`).join("")}
+    </section>`;
+  }
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-wkdays]"); if(b){ S.days = +b.dataset.wkdays; save(); render(); return; }
+    const r = e.target.closest("[data-wkref]"); if(r){ e.preventDefault(); const t = document.getElementById("wk-src-" + r.dataset.wkref); if(t) t.scrollIntoView({block:"center"}); return; }
+    if(e.target.id === "wkUse"){ const plan = WK_PLANS[S.days], mins = plan.days.map(dayMin);
+      opts.onUse(S.days, Math.round(mins.reduce((a, b) => a + b, 0) / mins.length));
+      const n = el.querySelector("#wkUsed"); n.hidden = false; n.textContent = opts.usedMsg || "تم. حدّثنا تمرين الحديد في الحاسبة بأيامك ومدة حصتك، والسعرات انحسبت من جديد."; }
+  });
+  el.addEventListener("change", e => { if(e.target.id === "wkStart"){ S.start = +e.target.value; save(); render(); } });
   return {render};
 }
 
@@ -680,7 +865,8 @@ const tracker=makeTracker({key:"mz",store,toNum,fmt,fmt1,el:$("vTrack"),
 $("srcList").innerHTML=SOURCES.map((s,i)=>`<div class="src" id="${s.id}"><p><b>[${(i+1).toLocaleString("ar-SA")}]</b> ${s.t}</p><p>${s.use} <span class="lvl">${s.lvl}</span></p><p><a href="${s.u}" target="_blank" rel="noopener">${s.u}</a></p></div>`).join("");
 
 // ---- tabs
-const VIEWS={tCalc:"vCalc",tRecipes:"vRecipes",tTrack:"vTrack",tSources:"vSources"};
+const VIEWS={tCalc:"vCalc",tRecipes:"vRecipes",tWork:"vWork",tTrack:"vTrack",tSources:"vSources"};
+const workout=makeWorkout({el:$("vWork"),store,fmt,key:"mz_workout",onUse:(days,min)=>{let a=P.acts.find(x=>x.t==="weights");if(!a){a={t:"weights",l:0};P.acts.unshift(a)}a.d=days;a.min=min;update()}});workout.render();
 function show(t,anchor){Object.entries(VIEWS).forEach(([b,v])=>{$(v).hidden=b!==t;$(b).setAttribute("aria-pressed",b===t)});store.set("mz_tab",t);
   if(anchor){const el=document.getElementById(anchor);if(el)el.scrollIntoView({block:"start"})}else scrollTo(0,0)}
 Object.keys(VIEWS).forEach(b=>$(b).onclick=()=>show(b));
