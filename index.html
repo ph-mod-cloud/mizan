@@ -165,6 +165,13 @@ nav.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent
 .install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .copy{text-align:center;font-size:.78rem;line-height:1.6;color:var(--muted);padding:8px 0 4px;border-top:1px solid var(--line)}
 .copy p{margin:6px 0}
+.dayseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.dayseg button{font:inherit;font-weight:700;font-size:.82rem;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--hero-muted);border-radius:14px;padding:8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dayseg button b{font-family:var(--display);font-size:1.2rem;color:var(--hero-fg)}
+.dayseg button[aria-pressed="true"]{background:#b8f13a;color:#10150a;border-color:transparent}
+.dayseg button[aria-pressed="true"] b{color:#10150a}
+.hero-avg{margin:-6px 0 12px;font-size:.85rem;color:var(--hero-muted)}
+.hero-avg b{color:var(--hero-fg)}
 .act{padding:12px 0;border-top:1px dashed var(--line)}
 .act:first-child{border-top:0;padding-top:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -510,24 +517,30 @@ function plan(){
   const bmr=10*w+6.25*h-5*age+(P.sex==="m"?5:-161);
   const base=+P.pal, ex=actWeekly(P.acts,bmr/24)/7, tdee=bmr*base+ex, pal=tdee/bmr;
   const days=actDays(P.acts), dayEx=days?actWeekly(P.acts,bmr/24)/days:0;
-  let kcal, rateTxt, notes=[];
-  if(pal>2.4) notes.push(`مجموع نشاطك يساوي ${fmt1(pal)} × الحرق الأساسي، وهذا أعلى من ٢٫٤، الحد الأعلى للنشاط اللي يقدر الشخص يستمر عليه في تقرير FAO ${R("src-fao")}. راجع مدد التمارين وعدد الأيام.`);
-  if(P.goal==="cut"){kcal=tdee-P.def;rateTxt=`نزول ٠٫٥–١٪ من وزنك أسبوعياً (${fmt1(w*0.005)}–${fmt1(w*0.01)} كجم) ${R("src-helms")}${R("src-garthe")}`}
-  else if(P.goal==="bulk"){kcal=tdee*(1+P.sur);rateTxt=`زيادة ٠٫٢٥–٠٫٥٪ من وزنك أسبوعياً (${fmt1(w*0.0025)}–${fmt1(w*0.005)} كجم)، وأقل إذا كنت متقدماً ${R("src-iraki")}`}
-  else {kcal=tdee;rateTxt=`وزن ثابت تقريباً، وتتابع التغيّر بالمقاسات والصور والقوة ${R("src-barakat")}`}
-  kcal+=offset;
-  const floor=P.sex==="m"?1500:1200;
-  if(kcal<floor){notes.push(`سعراتك المحسوبة أقل من ${fmt(floor)}، فرفعناها إلى ${fmt(floor)}. هذا أقل رقم تعطيه الحاسبة، وهو الحد الأدنى لخطط تقليل السعرات في إرشاد AHA/ACC/TOS ${R("src-aha")}. للنزول أكثر من ذلك تحتاج إشرافاً طبياً.`);kcal=floor}
-  const prot=+P.prot*w;
-  let fat=P.goal==="bulk"?1.0*w:0.25*kcal/9;
-  let carb=(kcal-prot*4-fat*9)/4;
-  if(carb<50){fat=Math.max(0.15*kcal/9,(kcal-prot*4-50*4)/9);carb=(kcal-prot*4-fat*9)/4;notes.push("خفّضنا الدهون حتى لا تقل الكربوهيدرات عن ٥٠ جم.")}
+  let rateTxt; const notes=new Set();
+  if(pal>2.4) notes.add(`مجموع نشاطك يساوي ${fmt1(pal)} × الحرق الأساسي، وهذا أعلى من ٢٫٤، الحد الأعلى للنشاط اللي يقدر الشخص يستمر عليه في تقرير FAO ${R("src-fao")}. راجع مدد التمارين وعدد الأيام.`);
+  if(P.goal==="cut")rateTxt=`نزول ٠٫٥–١٪ من وزنك أسبوعياً (${fmt1(w*0.005)}–${fmt1(w*0.01)} كجم) ${R("src-helms")}${R("src-garthe")}`;
+  else if(P.goal==="bulk")rateTxt=`زيادة ٠٫٢٥–٠٫٥٪ من وزنك أسبوعياً (${fmt1(w*0.0025)}–${fmt1(w*0.005)} كجم)، وأقل إذا كنت متقدماً ${R("src-iraki")}`;
+  else rateTxt=`وزن ثابت تقريباً، وتتابع التغيّر بالمقاسات والصور والقوة ${R("src-barakat")}`;
+  const floor=P.sex==="m"?1500:1200, prot=+P.prot*w;
+  // One day's targets from that day's own maintenance (rest day: no exercise; training day: + that day's exercise).
+  function day(need){
+    let kcal=P.goal==="cut"?need-P.def:P.goal==="bulk"?need*(1+P.sur):need;
+    kcal+=offset;
+    if(kcal<floor){notes.add(`سعراتك المحسوبة أقل من ${fmt(floor)}، فرفعناها إلى ${fmt(floor)}. هذا أقل رقم تعطيه الحاسبة، وهو الحد الأدنى لخطط تقليل السعرات في إرشاد AHA/ACC/TOS ${R("src-aha")}. للنزول أكثر من ذلك تحتاج إشرافاً طبياً.`);kcal=floor}
+    let fat=P.goal==="bulk"?1.0*w:0.25*kcal/9, carb=(kcal-prot*4-fat*9)/4;
+    if(carb<50){fat=Math.max(0.15*kcal/9,(kcal-prot*4-50*4)/9);carb=(kcal-prot*4-fat*9)/4;notes.add("خفّضنا الدهون حتى لا تقل الكربوهيدرات عن ٥٠ جم.")}
+    if(P.goal==="bulk"&&carb/w<3) notes.add(`الكربوهيدرات أقل من ٣ جم/كجم، وهي أقل من الحد الذي اقترحته مراجعة Iraki لدعم التمرين ${R("src-iraki")}.`);
+    return {need,kcal,prot,fat,carb};
+  }
+  const restNeed=bmr*base, rest=day(restNeed), train=days?day(restNeed+dayEx):null;
+  const avg=train?(train.kcal*days+rest.kcal*(7-days))/7:rest.kcal;
+  const dk=train&&P.day!=="rest"?"train":"rest", cur=dk==="train"?train:rest;
   const bmi=w/((h/100)**2);
-  if(bmi>=30) notes.push("مؤشر كتلة جسمك ٣٠ أو أكثر. البروتين محسوب على وزنك الكلي، وهذا قد يعطي رقماً أعلى من حاجتك. اختر ١٫٦ جم/كجم، وراجع أخصائي تغذية إن أمكن (رأي خبراء).");
-  if(P.goal==="bulk"&&carb/w<3) notes.push(`الكربوهيدرات أقل من ٣ جم/كجم، وهي أقل من الحد الذي اقترحته مراجعة Iraki لدعم التمرين ${R("src-iraki")}.`);
+  if(bmi>=30) notes.add("مؤشر كتلة جسمك ٣٠ أو أكثر. البروتين محسوب على وزنك الكلي، وهذا قد يعطي رقماً أعلى من حاجتك. اختر ١٫٦ جم/كجم، وراجع أخصائي تغذية إن أمكن (رأي خبراء).");
   const share=P.snack?0.9:1;
-  const meal={kcal:kcal*share/P.meals,p:prot*share/P.meals};
-  return {bmr,pal,base,ex,days,dayEx,tdee,kcal,prot,fat,carb,rateTxt,notes,meal,bmi,w};
+  const meal={kcal:cur.kcal*share/P.meals,p:prot*share/P.meals};
+  return {bmr,pal,base,ex,days,dayEx,tdee,restNeed,rest,train,avg,dk,kcal:cur.kcal,prot,fat:cur.fat,carb:cur.carb,rateTxt,notes:[...notes],meal,bmi,w};
 }
 
 function renderGoalOpts(){
@@ -549,7 +562,9 @@ function renderResult(){
   const pct=x=>fmt(x)+"٪";
   el.innerHTML=`<div class="hero">
      <div class="tags"><span class="tag on">${G}</span><span class="tag">${fmt(P.meals)} وجبات${P.snack?" + سناك":""}</span>${offset?`<span class="tag">تعديل ${offset>0?"+":"−"}${fmt(Math.abs(offset))}</span>`:""}</div>
-     <div class="hero-k"><b class="num">${fmt(r.kcal)}</b><span>سعرة يومياً</span></div>
+     ${r.train?`<div class="dayseg" role="group" aria-label="نوع اليوم"><button type="button" data-day="train" aria-pressed="${r.dk==="train"}">💪 يوم تمرين<b class="num">${fmt(r.train.kcal)}</b></button><button type="button" data-day="rest" aria-pressed="${r.dk==="rest"}">😴 يوم راحة<b class="num">${fmt(r.rest.kcal)}</b></button></div>`:""}
+     <div class="hero-k"><b class="num">${fmt(r.kcal)}</b><span>سعرة ${r.train?(r.dk==="train"?"في يوم التمرين":"في يوم الراحة"):"يومياً"}</span></div>
+     ${r.train?`<p class="hero-avg">متوسط الأسبوع (${fmt(r.days)} أيام تمرين): <b class="num">${fmt(r.avg)}</b> سعرة يومياً</p>`:""}
      <div class="split" role="img" aria-label="توزيع السعرات: بروتين ${pct(pp)}، كربوهيدرات ${pct(cp)}، دهون ${pct(fp)}"><i style="--w:${pp}%;background:var(--hp)"></i><i style="--w:${cp}%;background:var(--hc)"></i><i style="--w:${fp}%;background:var(--hf)"></i></div>
      <div class="legend"><span><i class="dot" style="background:var(--hp)"></i>بروتين ${pct(pp)}</span><span><i class="dot" style="background:var(--hc)"></i>كارب ${pct(cp)}</span><span><i class="dot" style="background:var(--hf)"></i>دهون ${pct(fp)}</span></div>
    </div>
@@ -562,12 +577,15 @@ function renderResult(){
    <div class="kv">
      <span>الحرق الأساسي (Mifflin-St Jeor) ${R("src-frank")}</span><span class="num">${fmt(r.bmr)}</span>
      <span>× حركتك اليومية بدون تمرين ${R("src-fao")}</span><span class="num">${r.base.toLocaleString("ar-SA",{minimumFractionDigits:2})}</span>
-     <span>+ تمارينك (متوسط يومي) ${R("src-comp")}${R("src-acsm")}</span><span class="num">${fmt(r.ex)}</span>
-     <span>= احتياجك للثبات</span><span class="num">${fmt(r.tdee)}</span>
+     <span>= احتياجك في يوم الراحة</span><span class="num">${fmt(r.restNeed)}</span>
+     ${r.train?`<span>+ حرق التمرين في يوم التمرين ${R("src-comp")}${R("src-acsm")}${R("src-byrne")}</span><span class="num">+${fmt(r.dayEx)}</span>
+     <span>= احتياجك في يوم التمرين</span><span class="num">${fmt(r.restNeed+r.dayEx)}</span>`:""}
+     <span>متوسط احتياجك للثبات بالأسبوع</span><span class="num">${fmt(r.tdee)}</span>
      <span>معامل نشاطك الكلي (PAL)</span><span class="num">${r.pal.toLocaleString("ar-SA",{maximumFractionDigits:2})}</span>
-     <span>حصة كل وجبة (${fmt(P.meals)} وجبات${P.snack?" + سناك ~١٠٪":""})</span><span class="num">${fmt(r.meal.kcal)} سعرة · ${fmt(r.meal.p)} جم بروتين</span>
+     <span>حصة كل وجبة ${r.train?(r.dk==="train"?"يوم التمرين":"يوم الراحة"):""} (${fmt(P.meals)} وجبات${P.snack?" + سناك ~١٠٪":""})</span><span class="num">${fmt(r.meal.kcal)} سعرة · ${fmt(r.meal.p)} جم بروتين</span>
    </div>
    <p class="note"><b>الهدف الأسبوعي:</b> ${r.rateTxt}</p>
+   ${r.train?`<p class="note">الفرق بين اليومين هو حرق التمرين بس. ${P.goal==="cut"?"العجز نفسه في اليومين":P.goal==="bulk"?"الفائض نفس النسبة في اليومين":"اليومين على سعرات الثبات"}، والبروتين ثابت، والزيادة في يوم التمرين تروح للكارب${P.goal==="bulk"?"":" والدهون (٢٥٪)"}.</p>`:""}
    ${r.notes.map(n=>`<div class="alert warn" style="margin-top:10px">${n}</div>`).join("")}
    <p class="note">هذه نقطة بداية. المعادلات غالباً ضمن ١٠٪ من الحقيقة، وقد تخطئ أكثر عند بعض الناس ${R("src-frank")}. سجّل وزنك في «المتابعة»، وهي تقول لك متى تعدّل.</p>`;
 }
@@ -608,6 +626,7 @@ function renderRecipes(){
   const r=plan(),T=r.meal||null;
   const mw=n=>n===2?"وجبتين":fmt(n)+" وجبات";
   $("mealInfo").innerHTML=T?`<h2>حصتك اليوم</h2>
+    ${r.train?`<div class="seg segGrid" style="grid-template-columns:1fr 1fr;margin-bottom:12px" role="group" aria-label="نوع اليوم"><button type="button" data-day="train" aria-pressed="${r.dk==="train"}">💪 يوم تمرين</button><button type="button" data-day="rest" aria-pressed="${r.dk==="rest"}">😴 يوم راحة</button></div>`:""}
     <div class="macros" style="grid-template-columns:repeat(4,1fr);margin-top:0">
       <div class="macro"><b class="num">${fmt(r.kcal)}</b><small>سعرة</small></div>
       <div class="macro"><b class="mp num">${fmt(r.prot)}</b><small>جم بروتين</small></div>
@@ -630,6 +649,7 @@ function renderRecipes(){
     <ul>${items.map(it=>`<li><span>${FOOD[it.id].name}</span><span class="num">${fmt(it.g*k)} جم${unitTxt(it.id,it.g*k)}</span></li>`).join("")}</ul>
     ${rc.how?`<p>${rc.how}</p>`:""}</article>`}).join("");
 }
+document.addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(b){P.day=b.dataset.day;update()}});
 $("mealInfo").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.dm){P.meals=+b.dataset.dm;update()}else if(b.dataset.ds){P.snack=b.dataset.ds==="1";update()}};
 $("rcats").onclick=e=>{const c=e.target.dataset.c;if(c){rcat=c;renderRecipes()}};
 $("rlist").onchange=e=>{const i=e.target.dataset.ck;if(i!==undefined){cookN[rcat+i]=+e.target.value;renderRecipes()}};
