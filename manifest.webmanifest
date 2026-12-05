@@ -1,15 +1,15 @@
 {
-  "name": "ميزان: حاسبة السعرات والوصفات",
+  "name": "ميزان: التغذية والتمرين",
   "short_name": "ميزان",
-  "description": "حاسبة سعرات وتوزيع ماكروز للتنشيف والتضخيم والريكومب مبنية على مصادر علمية، مع أكثر من ١٥٠ وصفة تتعدل على احتياجك",
+  "description": "سعراتك وماكروزك ووجباتك وتمرينك وتقدّمك في مكان واحد، بأرقام مبنية على مصادر علمية",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b0d0f",
-  "theme_color": "#0b0d0f",
+  "background_color": "#111110",
+  "theme_color": "#111110",
   "icons": [
     {
       "src": "icons/icon-192.png",

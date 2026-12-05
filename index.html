@@ -6,249 +6,429 @@
 <meta name="copyright" content="© 2026 Ph. Mahmoud Alhifdhi">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ميزان</title>
-<meta name="theme-color" content="#0b0d0f">
+<meta name="theme-color" content="#111110">
 <script>
-// Apply saved theme before paint to avoid a flash.
-try{const th=localStorage.getItem("mz_theme");if(th==='"light"'||th==='"dark"')document.documentElement.dataset.theme=JSON.parse(th)}catch(e){}
+// Apply saved theme before paint to avoid a flash. Dark is the brand default.
+try{const th=localStorage.getItem("mz_theme");if(th==='"light"')document.documentElement.dataset.theme="light"}catch(e){}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<meta name="description" content="حاسبة سعرات وتوزيع ماكروز للتنشيف والتضخيم والريكومب، مبنية على مصادر علمية، مع أكثر من ١٥٠ وصفة تتعدل على احتياجك.">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@500&display=swap" rel="stylesheet">
+<meta name="description" content="ميزان: سعراتك وماكروزك ووجباتك وتمرينك وتقدّمك في مكان واحد، بأرقام مبنية على مصادر علمية.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ميزان">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <style>
-/* Sporty theme: charcoal + lime. Light/dark via tokens; manual override with data-theme on <html>. */
+/* MIZAN design system — dark premium editorial.
+   Warm charcoal surfaces, bronze as a sparing accent, sage for health signals.
+   Light theme is a warm paper variant of the same system. */
 :root{
-  --bg:#f1f3ee; --surface:#ffffff; --surface2:#f5f7f2; --fg:#13171a; --muted:#5b645f; --line:#e0e5dc;
-  --accent:#a8e530; --accent-ink:#10150a; --accent-text:#3b7400;
-  --warn-bg:#fff3d4; --warn:#7d5200; --stop-bg:#ffe2df; --stop:#ae2a20;
-  --prot:#d43b40; --carb:#9a6200; --fat:#2563eb; --track:#ebeee7;
-  --hero:linear-gradient(140deg,#161b1f 0%,#1f2b22 100%); --hero-fg:#f4f8ef; --hero-muted:#a9b4ac;
-  --hp:#ff6b6f; --hc:#ffb84d; --hf:#6aa8ff;
-  --nav-bg:rgba(255,255,255,.86); --shadow:0 1px 2px rgba(20,30,20,.05),0 8px 24px rgba(20,30,20,.07);
-  --display:"Cairo","Noto Kufi Arabic",system-ui,sans-serif;
-  --body:"Tajawal","Noto Sans Arabic",system-ui,sans-serif;
+  --bg:#111110; --s1:#191817; --s2:#22201E; --line:#35312D; --line-soft:#26231F;
+  --fg:#F5F1EC; --muted:#A9A29A; --faint:#7A736B;
+  --bronze:#C69A72; --bronze-ink:#111110; --bronze-text:#D3AD8A; --beige:#E8DDCF; --sage:#83A995;
+  --mp:#C69A72; --mc:#E8DDCF; --mf:#83A995;
+  --warn-bg:rgba(198,154,114,.10); --warn:#DDB896; --stop-bg:rgba(214,112,96,.12); --stop:#E59C8E;
+  --nav-bg:rgba(17,17,16,.92);
+  --display:"Alexandria","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --body:"IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,sans-serif;
+  --r:10px; --r-lg:14px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F4EFE8; --s1:#FBF8F3; --s2:#EEE7DC; --line:#DDD3C6; --line-soft:#E8E0D4;
+  --fg:#1C1A17; --muted:#655D55; --faint:#8E857B;
+  --bronze:#8C6440; --bronze-ink:#FBF8F3; --bronze-text:#86603C; --beige:#6F6250; --sage:#4C7660;
+  --mp:#A77A52; --mc:#7D6E5A; --mf:#4C7660;
+  --warn-bg:#F3E6D6; --warn:#7A5332; --stop-bg:#F6DEDA; --stop:#9C3B2F;
+  --nav-bg:rgba(244,239,232,.94);
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0b0d0f; --surface:#14171b; --surface2:#1a1e23; --fg:#eef2ea; --muted:#99a29b; --line:#252a30;
-  --accent:#b8f13a; --accent-ink:#10150a; --accent-text:#b8f13a;
-  --warn-bg:#36290b; --warn:#ffd27a; --stop-bg:#3b1614; --stop:#ff9d95;
-  --prot:#ff6b6f; --carb:#ffb84d; --fat:#6aa8ff; --track:#1f242a;
-  --hero:linear-gradient(140deg,#1a2412 0%,#0f130c 100%); --hero-fg:#f4f8ef; --hero-muted:#a9b4ac;
-  --nav-bg:rgba(20,23,27,.86); --shadow:none; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0b0d0f; --surface:#14171b; --surface2:#1a1e23; --fg:#eef2ea; --muted:#99a29b; --line:#252a30;
-  --accent:#b8f13a; --accent-ink:#10150a; --accent-text:#b8f13a;
-  --warn-bg:#36290b; --warn:#ffd27a; --stop-bg:#3b1614; --stop:#ff9d95;
-  --prot:#ff6b6f; --carb:#ffb84d; --fat:#6aa8ff; --track:#1f242a;
-  --hero:linear-gradient(140deg,#1a2412 0%,#0f130c 100%); --hero-fg:#f4f8ef; --hero-muted:#a9b4ac;
-  --nav-bg:rgba(20,23,27,.86); --shadow:none; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.65;
-  -webkit-text-size-adjust:100%;text-size-adjust:100%;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-block:calc(14px + env(safe-area-inset-top,0px)) calc(112px + env(safe-area-inset-bottom,0px))}
-.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-.stack{display:flex;flex-direction:column;gap:16px}
-h1,h2,h3{font-family:var(--display);margin:0;line-height:1.35}
-h1{font-size:1.5rem;font-weight:800}
-h2{font-size:1.05rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-h2::before{content:"";width:4px;height:1.05em;border-radius:4px;background:var(--accent);flex:none}
-h3{font-size:1rem;font-weight:700;margin-bottom:6px}
-.sub{color:var(--muted);margin:0;font-size:.88rem}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.7;font-weight:400;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.35;font-weight:500;letter-spacing:0}
+h1{font-size:1.75rem}
+h2{font-size:1.12rem;margin-bottom:14px}
+h3{font-size:1rem;margin-bottom:6px}
+a{color:var(--bronze-text)}
 .num{font-variant-numeric:tabular-nums}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.field{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1 1 9rem}
+.eyebrow{font-size:.78rem;color:var(--bronze-text);font-weight:500;margin:0 0 4px}
+.sub{color:var(--muted);margin:0;font-size:.92rem}
+.note{font-size:.84rem;color:var(--muted);margin:10px 0 0;line-height:1.75}
+.lbl,label{font-size:.84rem;color:var(--muted);font-weight:500}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- App shell ---------- */
+.app{min-height:100vh}
+.side{display:contents}
+.side .brand,.side .tools{display:none}
+.mtop{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
+  background:var(--nav-bg);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line-soft)}
+.wordmark{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none}
+.wordmark .mark{width:30px;height:30px;color:var(--bronze)}
+.wordmark b{font-family:var(--display);font-weight:600;font-size:1.25rem;line-height:1}
+.wordmark small{display:block;font-family:"Inter",system-ui,sans-serif;font-size:.6rem;letter-spacing:.32em;color:var(--muted);margin-top:3px}
+.tbtns{display:flex;gap:6px}
+.iconbtn{width:40px;height:40px;border-radius:var(--r);border:1px solid var(--line);background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
+.iconbtn .ic{width:20px;height:20px}
+main{padding:20px max(16px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-width:720px;margin:0 auto}
+.view{display:flex;flex-direction:column;gap:18px;animation:viewIn .32s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-head{margin:4px 0 2px}
+.page-head h1{font-size:1.6rem}
+.page-head .sub{margin-top:4px}
+
+/* Bottom navigation (mobile) */
+.nav{position:fixed;z-index:30;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));
+  background:var(--nav-bg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line-soft)}
+.nav button{position:relative;border:0;background:transparent;color:var(--faint);font:inherit;font-size:.72rem;font-weight:500;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;min-height:52px;cursor:pointer;border-radius:var(--r);transition:color .2s}
+.nav button[aria-pressed="true"]{color:var(--fg)}
+.nav button[aria-pressed="true"]::before{content:"";position:absolute;top:-6px;width:22px;height:2px;border-radius:2px;background:var(--bronze)}
+.nav button[aria-pressed="true"] .ic{color:var(--bronze)}
+.nav .only-desk{display:none}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* ---------- Surfaces ---------- */
+.panel{background:var(--s1);border:1px solid var(--line-soft);border-radius:var(--r-lg);padding:20px}
+.panel>h2:first-child,.panel>.h-row:first-child{margin-top:0}
+.h-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.h-row h2{margin:0}
+.link{background:none;border:0;padding:0;font:inherit;font-size:.86rem;color:var(--bronze-text);cursor:pointer;font-weight:500}
+.rule{height:1px;background:var(--line-soft);border:0;margin:16px 0}
+
+/* ---------- Controls ---------- */
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 9rem}
 .field.small{flex:1 1 6rem}
 .field.fit{flex:0 0 auto}
 .field.fit .seg{flex-wrap:nowrap}
+select,input{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;width:100%;min-width:0;transition:border-color .2s}
+select:focus,input:focus{border-color:var(--bronze);outline:none}
+input.n{direction:ltr;text-align:center;font-weight:500;font-family:var(--display)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r);padding:3px;gap:2px;background:var(--bg)}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:500;font-size:.92rem;padding:7px 14px;border-radius:7px;cursor:pointer;min-height:38px;transition:background .2s,color .2s,box-shadow .2s}
+.seg button[aria-pressed="true"]{background:var(--s2);color:var(--fg);box-shadow:inset 0 0 0 1px var(--bronze)}
 .seg.segGrid{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
 .seg.segGrid button{padding:7px 4px;white-space:nowrap}
-label,.lbl{font-size:.82rem;color:var(--muted);font-weight:500}
-select,input{font:inherit;font-size:16px;color:var(--fg);background:var(--surface2);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;width:100%;min-width:0;transition:border-color .15s}
-select:focus,input:focus{border-color:var(--accent);outline:none}
-input.n{direction:ltr;text-align:center;font-weight:700;font-family:var(--display)}
-button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.seg{display:inline-flex;flex-wrap:wrap;border-radius:999px;padding:4px;background:var(--track);gap:2px}
-.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:7px 16px;border-radius:999px;cursor:pointer;min-height:38px;transition:background .15s,color .15s}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 2px 8px rgba(120,170,20,.25)}
-button.primary{font:inherit;font-weight:800;font-family:var(--display);background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:10px 22px;cursor:pointer}
-button.ghost{font:inherit;font-weight:700;background:var(--surface);color:var(--fg);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
-@media (hover:hover){.seg button:hover:not([aria-pressed="true"]){color:var(--fg)}button.ghost:hover{border-color:var(--accent)}button.primary:hover{filter:brightness(1.05)}}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:.95rem}
-.check input{width:20px;height:20px;flex:none;margin-top:4px;accent-color:var(--accent)}
-.alert{border-radius:14px;padding:12px 14px;font-size:.92rem}
+button.primary{font:inherit;font-weight:600;background:var(--bronze);color:var(--bronze-ink);border:0;border-radius:var(--r);padding:11px 20px;cursor:pointer;transition:filter .2s,transform .1s}
+button.ghost{font:inherit;font-weight:500;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:var(--r);padding:9px 14px;cursor:pointer;transition:border-color .2s,background .2s}
+button.primary:active,button.ghost:active{transform:scale(.98)}
+@media (hover:hover){.seg button:hover:not([aria-pressed="true"]){color:var(--fg)}button.ghost:hover{border-color:var(--bronze)}button.primary:hover{filter:brightness(1.07)}
+  .nav button:hover:not([aria-pressed="true"]){color:var(--muted)}.iconbtn:hover{border-color:var(--bronze)}}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:.95rem;color:var(--fg)}
+.check input{width:20px;height:20px;flex:none;margin-top:4px;accent-color:var(--bronze)}
+.alert{border-radius:var(--r);padding:12px 14px;font-size:.92rem;line-height:1.75}
 .alert.warn{background:var(--warn-bg);color:var(--warn)}
 .alert.stop{background:var(--stop-bg);color:var(--stop)}
-/* Result hero */
-.hero{background:var(--hero);color:var(--hero-fg);border-radius:18px;padding:18px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(184,241,58,.28),transparent 70%);pointer-events:none}
-.hero .tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 10px;background:rgba(255,255,255,.1);color:var(--hero-fg)}
-.tag.on{background:#b8f13a;color:#10150a}
-.hero-k{display:flex;align-items:baseline;gap:8px;margin:10px 0 14px}
-.hero-k b{font-family:var(--display);font-weight:800;font-size:2.8rem;line-height:1;color:#b8f13a}
-.hero-k span{color:var(--hero-muted);font-size:.95rem}
-.split{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.1);gap:2px}
-.split i{display:block;height:100%;width:var(--w)}
-.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:.8rem;color:var(--hero-muted)}
-.legend span{display:inline-flex;align-items:center;gap:5px}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.hero .ref{color:#b8f13a}
-.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.macro{border-radius:16px;padding:12px 8px;background:var(--surface2);border:1px solid var(--line);text-align:center}
-.macro b{display:block;font-family:var(--display);font-weight:800;font-size:1.45rem;line-height:1.3}
+.ref{font-size:.72rem;color:var(--bronze-text);text-decoration:none;vertical-align:super;margin-inline-start:2px;font-weight:600}
+.lvl{display:inline-block;font-size:.72rem;font-weight:500;border:1px solid var(--line);border-radius:6px;padding:0 8px;margin-inline-start:6px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:14px 0;margin:0}
+.x{border:0;background:transparent;color:var(--faint);font-size:1.2rem;cursor:pointer;padding:2px 8px;border-radius:6px}
+@media (hover:hover){.x:hover{color:var(--stop)}}
+
+/* ---------- Dashboard ---------- */
+.dash-head h1{font-size:2rem;font-weight:400}
+.dash-head h1 b{font-weight:600}
+.dhero{display:grid;gap:22px;padding:24px 20px}
+.ringbox{position:relative;width:min(240px,70vw);aspect-ratio:1;margin:0 auto}
+.ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-track{stroke:var(--s2)}
+.ring-val{stroke:var(--bronze);transition:stroke-dashoffset 1s var(--ease)}
+.ring-val.over{stroke:var(--stop)}
+.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-c b{font-family:var(--display);font-weight:500;font-size:2.7rem;line-height:1.1}
+.ring-c small{color:var(--muted);font-size:.84rem}
+.ring-foot{display:flex;justify-content:center;gap:22px;margin-top:6px;font-size:.88rem;color:var(--muted)}
+.ring-foot b{color:var(--fg);font-weight:600;font-family:var(--display)}
+.mbars{display:grid;gap:16px;align-content:center}
+.mbar .t{display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;margin-bottom:6px}
+.mbar .t span:first-child{display:inline-flex;align-items:center;gap:8px}
+.mbar .t b{font-family:var(--display);font-weight:500}
+.mbar .t small{color:var(--muted)}
+.bar{height:6px;border-radius:6px;background:var(--s2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;width:0;transition:width .9s var(--ease)}
+.sw{width:8px;height:8px;border-radius:2px;display:inline-block}
+.daypick{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid var(--line);border-radius:var(--r);padding:3px;background:var(--bg)}
+.daypick button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.88rem;font-weight:500;border-radius:7px;padding:7px 6px;cursor:pointer;display:flex;justify-content:center;gap:8px;align-items:baseline}
+.daypick button b{font-family:var(--display);font-weight:500;color:var(--fg)}
+.daypick button[aria-pressed="true"]{background:var(--s2);color:var(--fg);box-shadow:inset 0 0 0 1px var(--bronze)}
+.dgrid{display:grid;gap:18px}
+.mlog{display:flex;flex-direction:column}
+.mlog .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line-soft)}
+.mlog .it:first-child{border-top:0}
+.mlog .it .nm{font-weight:500;min-width:0}
+.mlog .it .nm small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.mlog .it .k{font-family:var(--display);white-space:nowrap}
+.today-w h3{font-family:var(--display);font-weight:500;font-size:1.35rem;margin:0 0 2px}
+.exlist{list-style:none;margin:12px 0 14px;padding:0;counter-reset:e}
+.exlist li{counter-increment:e;display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--line-soft);font-size:.92rem}
+.exlist li:first-child{border-top:0}
+.exlist li::before{content:counter(e,arabic-indic);color:var(--faint);font-family:var(--display);width:16px;flex:none}
+.exlist li span:last-child{margin-inline-start:auto;color:var(--muted);white-space:nowrap}
+.done-btn[aria-pressed="true"]{background:transparent;color:var(--sage);box-shadow:inset 0 0 0 1px var(--sage)}
+.week7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
+.week7 .d{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.74rem;color:var(--muted)}
+.week7 .col{width:100%;max-width:34px;height:84px;border-radius:6px;background:var(--s2);position:relative;overflow:hidden}
+.week7 .col i{position:absolute;inset:auto 0 0 0;background:var(--beige);opacity:.85;border-radius:6px 6px 0 0;transition:height .9s var(--ease)}
+.week7 .col i.hit{background:var(--sage);opacity:1}
+.week7 .col .tgt{position:absolute;inset-inline:0;height:1px;background:var(--bronze);opacity:.7}
+.week7 .d.now span{color:var(--fg);font-weight:600}
+.week7 .w{height:8px;width:8px;border-radius:50%;border:1px solid var(--line)}
+.week7 .w.plan{border-color:var(--bronze)}
+.week7 .w.done{background:var(--sage);border-color:var(--sage)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--display);font-weight:500;font-size:1.9rem;line-height:1.2}
+.stat small{color:var(--muted);font-size:.82rem}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.up{color:var(--sage)} .down{color:var(--bronze-text)}
+.spark{width:100%;height:56px;margin-top:10px}
+.spark path{fill:none;stroke:var(--bronze);stroke-width:1.8}
+.welcome{padding:28px 22px}
+.welcome h2{font-size:1.5rem;font-weight:400;line-height:1.5}
+.welcome ol{margin:14px 0 18px;padding-inline-start:20px;color:var(--muted)}
+.welcome ol li{margin:6px 0}
+
+/* ---------- Calculator result ---------- */
+.res-k{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px}
+.res-k b{font-family:var(--display);font-weight:500;font-size:3.2rem;line-height:1}
+.res-k span{color:var(--muted)}
+.res-avg{margin:0 0 16px;font-size:.88rem;color:var(--muted)}
+.res-avg b{color:var(--fg);font-weight:600}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.78rem;font-weight:500;border:1px solid var(--line);border-radius:6px;padding:1px 9px;color:var(--muted)}
+.tag.on{border-color:var(--bronze);color:var(--bronze-text)}
+.split{display:flex;height:6px;border-radius:6px;overflow:hidden;gap:3px}
+.split i{display:block;height:100%;width:var(--w);border-radius:6px}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:18px;border-block:1px solid var(--line-soft)}
+.macro{padding:14px 6px;text-align:center}
+.macro+.macro{border-inline-start:1px solid var(--line-soft)}
+.macro b{display:block;font-family:var(--display);font-weight:500;font-size:1.5rem;line-height:1.3}
 .macro small{color:var(--muted);display:block;font-size:.78rem}
-.mp{color:var(--prot)} .mc{color:var(--carb)} .mf{color:var(--fat)}
-.kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:.93rem}
-.kv span:nth-child(even){text-align:left;font-weight:700}
-.ref{font-size:.72rem;color:var(--accent-text);text-decoration:none;vertical-align:super;margin-inline-start:2px;font-weight:700}
-.note{font-size:.82rem;color:var(--muted);margin:8px 0 0}
-.lvl{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 9px;margin-inline-start:6px;background:var(--track);color:var(--fg)}
-/* Recipes */
-.rcard h3{font-size:1.02rem}
-.rcard .m{font-size:.8rem;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.rcard .m>*{border-radius:999px;padding:1px 10px;background:var(--surface2);border:1px solid var(--line);font-weight:700}
-.rcard .m>b{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-.rcard ul{list-style:none;margin:0 0 10px;padding:0;font-size:.92rem}
-.rcard li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:5px 0}
-.rcard li span:last-child{font-weight:700}
-.rcard p{margin:0;font-size:.88rem;color:var(--muted)}
-.cook{display:flex;align-items:center;gap:8px;font-size:.88rem;margin:0 0 8px;flex-wrap:wrap}
-.cook select{width:auto;padding:4px 10px;border-radius:999px}
-#rcats{align-self:flex-start;position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:5;box-shadow:var(--shadow)}
-/* Tracker */
+.mp{color:var(--mp)} .mc{color:var(--mc)} .mf{color:var(--mf)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:10px 12px;font-size:.92rem}
+.kv span:nth-child(even){text-align:left;font-weight:500;font-family:var(--display)}
+.kv span:nth-child(odd){color:var(--muted)}
+.act{padding:14px 0;border-top:1px solid var(--line-soft)}
+.act:first-child{border-top:0;padding-top:0}
+
+/* ---------- Meals ---------- */
+.ctabs{display:flex;gap:22px;border-bottom:1px solid var(--line-soft);position:sticky;top:calc(61px + env(safe-area-inset-top,0px));z-index:10;background:var(--bg);padding-top:4px;overflow-x:auto;scrollbar-width:none}
+.ctabs button{border:0;background:none;font:inherit;font-family:var(--display);font-size:1.02rem;color:var(--faint);padding:10px 0 12px;cursor:pointer;position:relative;white-space:nowrap;transition:color .2s}
+.ctabs button[aria-pressed="true"]{color:var(--fg)}
+.ctabs button[aria-pressed="true"]::after{content:"";position:absolute;inset:auto 0 -1px 0;height:2px;background:var(--bronze)}
+.ctabs button small{font-family:var(--body);font-size:.75rem;color:var(--faint);margin-inline-start:4px}
+.mealtarget{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line-soft);margin:4px 0 16px}
+.mealtarget>div{padding:12px 4px;text-align:center}
+.mealtarget>div+div{border-inline-start:1px solid var(--line-soft)}
+.mealtarget b{display:block;font-family:var(--display);font-weight:500;font-size:1.3rem}
+.mealtarget small{color:var(--muted);font-size:.76rem}
+.per{margin:14px 0 0;padding:14px 16px;border-radius:var(--r);background:var(--bg);border:1px solid var(--line-soft);font-size:.95rem}
+.per b{font-family:var(--display);font-weight:500}
+#rlist{display:grid;gap:14px}
+.rc{background:var(--s1);border:1px solid var(--line-soft);border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;gap:14px;transition:border-color .25s}
+@media (hover:hover){.rc:hover{border-color:var(--line)}}
+.rc-top{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start}
+.rc-no{font-family:var(--display);font-size:.9rem;color:var(--bronze-text);padding-top:3px}
+.rc h3{font-size:1.18rem;font-weight:500;margin:0 0 4px;line-height:1.45}
+.rc-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;color:var(--muted)}
+.rc-meta span{display:inline-flex;align-items:center;gap:5px}
+.rc-k{text-align:center;min-width:64px}
+.rc-k b{display:block;font-family:var(--display);font-weight:500;font-size:1.55rem;line-height:1.1}
+.rc-k small{color:var(--muted);font-size:.74rem}
+.ing{list-style:none;margin:0;padding:0;font-size:.92rem;display:grid;column-gap:24px}
+.ing li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-soft)}
+.ing li span:last-child{color:var(--muted);white-space:nowrap}
+.how{margin:0;font-size:.9rem;color:var(--muted);line-height:1.85}
+.rc-act{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:4px}
+.cook{display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--muted);flex-wrap:wrap}
+.cook select{width:auto;padding:6px 10px}
+.added{color:var(--sage);font-size:.86rem}
+
+/* ---------- Progress ---------- */
+.chart{position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible;direction:ltr}
+.chart .grid line{stroke:var(--line-soft)}
+.chart .ax{fill:var(--faint);font-size:11px;font-family:var(--body)}
+.chart .ln{fill:none;stroke:var(--bronze);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .avg{fill:none;stroke:var(--sage);stroke-width:1.6;stroke-dasharray:4 4}
+.chart .pt{fill:var(--bg);stroke:var(--bronze);stroke-width:1.8}
+.chart .hl{fill:var(--bronze)}
+.tip{position:absolute;pointer-events:none;background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:.8rem;white-space:nowrap;transform:translate(50%,-120%)}
+.bars8{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;height:110px}
+.bars8 div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:.72rem;color:var(--faint)}
+.bars8 i{width:100%;max-width:28px;background:var(--sage);border-radius:5px 5px 0 0;min-height:2px;transition:height .9s var(--ease)}
+.bars8 i.miss{background:var(--s2)}
+.hist{display:flex;flex-direction:column}
+.hist .it{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line-soft);font-size:.9rem}
+.hist .it:first-child{border-top:0}
+.hist .it span:last-child{color:var(--muted)}
 .tbl{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.88rem}
-th{font-family:var(--display);font-weight:700;color:var(--muted);font-size:.8rem}
-th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}
+th{font-weight:500;color:var(--muted);font-size:.8rem}
+th,td{padding:9px 4px;border-bottom:1px solid var(--line-soft);text-align:center}
 th:first-child,td:first-child{text-align:right}
 .log{display:flex;flex-direction:column}
-.item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line-soft)}
 .item:first-child{border-top:0}
 .ctl{display:flex;gap:8px;align-items:center}
-.x{border:0;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:2px 6px}
-.empty{color:var(--muted);text-align:center;padding:12px 0;margin:0}
-.rec{font-size:1.02rem;font-weight:500;margin:6px 0 12px;padding:12px 14px;border-radius:14px;background:var(--surface2);border-inline-start:4px solid var(--accent)}
-/* Sources */
-.src{padding:12px 0;border-top:1px solid var(--line)}
-.src:first-of-type{border-top:0}
-.src a{color:var(--accent-text);word-break:break-word;font-weight:500}
-.src p{margin:3px 0;font-size:.88rem}
-/* Header */
-header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:46px;height:46px;border-radius:14px;background:var(--accent);display:grid;place-items:center;flex:none;box-shadow:0 4px 14px rgba(140,200,30,.3)}
-.logo svg{width:28px;height:28px}
-.hbtns{display:flex;gap:8px;align-items:center}
-.iconbtn{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font-size:1.15rem;cursor:pointer;display:grid;place-items:center;padding:0}
-/* Bottom navigation: floating pill */
-nav.tabs{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));
-  width:min(560px,calc(100% - 24px));display:flex;gap:4px;padding:6px;border-radius:24px;
-  background:var(--nav-bg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18)}
-nav.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:.8rem;padding:7px 2px;border-radius:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .15s,color .15s}
-nav.tabs button span{font-size:1.15rem;line-height:1}
-nav.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-@media (hover:hover){nav.tabs button:hover:not([aria-pressed="true"]){color:var(--fg);background:var(--track)}}
-.install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.copy{text-align:center;font-size:.78rem;line-height:1.6;color:var(--muted);padding:8px 0 4px;border-top:1px solid var(--line)}
-.copy p{margin:6px 0}
-.dayseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
-.dayseg button{font:inherit;font-weight:700;font-size:.82rem;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--hero-muted);border-radius:14px;padding:8px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
-.dayseg button b{font-family:var(--display);font-size:1.2rem;color:var(--hero-fg)}
-.dayseg button[aria-pressed="true"]{background:#b8f13a;color:#10150a;border-color:transparent}
-.dayseg button[aria-pressed="true"] b{color:#10150a}
-.hero-avg{margin:-6px 0 12px;font-size:.85rem;color:var(--hero-muted)}
-.hero-avg b{color:var(--hero-fg)}
-.act{padding:12px 0;border-top:1px dashed var(--line)}
-.act:first-child{border-top:0;padding-top:0}
-/* Workout */
+.rec{font-size:1rem;margin:6px 0 12px;padding:14px 16px;border-radius:var(--r);background:var(--bg);border-inline-start:2px solid var(--bronze)}
+
+/* ---------- Workout ---------- */
 .wk-seg{grid-template-columns:repeat(3,1fr)!important}
-.wk-plan{margin:12px 0 0;font-family:var(--display);font-size:1.1rem}
+.wk-plan{margin:16px 0 0;font-family:var(--display);font-size:1.2rem}
 .wk-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.wk-day{border:1px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:3px;min-width:0}
-.wk-day span{font-size:.72rem;color:var(--muted)}
-.wk-day b{font-size:.82rem;line-height:1.25}
-.wk-day small{font-size:.68rem;color:var(--muted)}
-.wk-day.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
-.wk-day.on span,.wk-day.on small{color:var(--accent-ink);opacity:.8}
-.wk-tag{font-size:.75rem;font-weight:700;background:var(--track);border-radius:999px;padding:2px 10px;vertical-align:middle;margin-inline-start:6px}
-.wk-ex{border-top:1px solid var(--line)}
-.wk-ex summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer}
+.wk-day{border:1px solid var(--line-soft);border-radius:var(--r);padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:3px;min-width:0}
+.wk-day span{font-size:.72rem;color:var(--faint)}
+.wk-day b{font-size:.82rem;line-height:1.3;font-weight:500;color:var(--muted)}
+.wk-day small{font-size:.68rem;color:var(--faint)}
+.wk-day.on{background:var(--s2);border-color:var(--line)}
+.wk-day.on b{color:var(--fg)}
+.wk-day.today{box-shadow:inset 0 2px 0 var(--bronze)}
+.wk-day.done{border-color:var(--sage)}
+.wk-day.done i{color:var(--sage);font-style:normal}
+.wk-tag{font-family:var(--body);font-size:.76rem;font-weight:500;border:1px solid var(--line);border-radius:6px;padding:1px 9px;vertical-align:middle;margin-inline-start:8px;color:var(--muted)}
+.wk-ex{border-top:1px solid var(--line-soft)}
+.wk-ex summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 0;cursor:pointer}
 .wk-ex summary::-webkit-details-marker{display:none}
-.wk-num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--track);display:grid;place-items:center;font-weight:700;font-size:.8rem}
-.wk-name{flex:1;font-weight:700;min-width:0}
-.wk-sr{flex:none;font-weight:700;color:var(--accent-text);font-size:.9rem}
-.wk-ex[open] .wk-num{background:var(--accent);color:var(--accent-ink)}
-.wk-body{padding:0 0 12px 0;padding-inline-start:36px;font-size:.92rem}
-.wk-body p{margin:8px 0}
+.wk-num{flex:none;width:26px;font-family:var(--display);color:var(--faint);font-size:.9rem;text-align:center}
+.wk-name{flex:1;font-weight:500;min-width:0}
+.wk-sr{flex:none;font-family:var(--display);color:var(--bronze-text);font-size:.9rem}
+.wk-ex[open] .wk-num{color:var(--bronze)}
+.wk-body{padding:0 0 14px;padding-inline-start:38px;font-size:.92rem;animation:viewIn .25s var(--ease)}
+.wk-body p{margin:8px 0;color:var(--muted)}
 .wk-chips{display:flex;flex-wrap:wrap;gap:6px}
-.wk-chips span{background:var(--track);border-radius:999px;padding:3px 10px;font-size:.8rem}
-.wk-alt-h{font-weight:700;margin-bottom:4px!important}
-.wk-alt{margin:0;padding-inline-start:18px}
+.wk-chips span{border:1px solid var(--line-soft);border-radius:6px;padding:2px 10px;font-size:.8rem;color:var(--muted)}
+.wk-chips b{color:var(--fg);font-weight:500}
+.wk-alt-h{font-weight:500;color:var(--fg)!important;margin-bottom:4px!important}
+.wk-alt{margin:0;padding-inline-start:18px;color:var(--muted)}
 .wk-alt li{margin:4px 0}
-.wk-vol{display:grid;gap:8px}
-.wk-vol>div{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:8px;font-size:.88rem}
-.wk-bar{height:10px;border-radius:999px;background:var(--track);overflow:hidden}
-.wk-bar i{display:block;height:100%;background:var(--warn);border-radius:999px}
-.wk-bar i.ok{background:var(--accent)}
-.wk-rules p{margin:10px 0;line-height:1.7}
-@media (max-width:520px){.wk-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (min-width:1000px){#vWork{max-width:900px;margin-inline:auto;width:100%}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* Tablet */
+.wk-alt b{color:var(--fg);font-weight:500}
+.wk-vol{display:grid;gap:10px}
+.wk-vol>div{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:10px;font-size:.88rem}
+.wk-bar{height:6px;border-radius:6px;background:var(--s2);overflow:hidden}
+.wk-bar i{display:block;height:100%;background:var(--beige);opacity:.6;border-radius:6px}
+.wk-bar i.ok{background:var(--sage);opacity:1}
+.wk-rules p{margin:12px 0;line-height:1.85}
+.wk-warn{background:var(--warn-bg);color:var(--warn)!important;padding:12px 14px;border-radius:var(--r)}
+#wkUse{margin-top:14px}
+
+/* ---------- Sources & footer ---------- */
+.src{padding:14px 0;border-top:1px solid var(--line-soft)}
+.src:first-of-type{border-top:0}
+.src a{color:var(--bronze-text);word-break:break-word}
+.src p{margin:3px 0;font-size:.88rem}
+.copy{text-align:center;font-size:.76rem;line-height:1.75;color:var(--faint);padding:18px 0 4px;margin-top:10px;border-top:1px solid var(--line-soft)}
+.copy p{margin:6px 0}
+.install{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+@media (max-width:520px){.wk-week{grid-template-columns:repeat(4,minmax(0,1fr))}.wk-vol>div{grid-template-columns:90px 1fr 30px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Tablet ---------- */
 @media (min-width:700px){
-  .wrap{max-width:820px}
-  #rlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  #vTrack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  #vTrack>section:nth-child(n+3){grid-column:1/-1}
+  main{max-width:860px;padding-top:28px}
+  .dhero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;padding:28px}
+  .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dgrid .wide{grid-column:1/-1}
+  .ing{grid-template-columns:1fr 1fr}
+  #rlist{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-/* Laptop and desktop: nav floats on top, result beside the form */
+/* ---------- Desktop: sidebar ---------- */
 @media (min-width:1000px){
-  body{padding-block:calc(92px + env(safe-area-inset-top,0px)) 40px}
-  .wrap{max-width:1180px}
-  nav.tabs{bottom:auto;top:14px;width:auto;min-width:620px}
-  nav.tabs button{flex:1 1 140px;flex-direction:row;justify-content:center;gap:8px;font-size:.92rem;padding:9px 16px}
-  nav.tabs button span{font-size:1.05rem}
-  #rcats{top:90px}
-  #vCalc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
-  #vCalc>section{grid-column:1}
-  #vCalc>#result{grid-column:2;grid-row:1/span 4;position:sticky;top:92px}
-  #rlist{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #vSources{max-width:860px;margin-inline:auto;width:100%}
+  .app{display:grid;grid-template-columns:252px minmax(0,1fr)}
+  .mtop{display:none}
+  .side{display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh;padding:28px 18px;border-inline-end:1px solid var(--line-soft);background:var(--bg)}
+  .side .brand{display:block;padding:0 10px}
+  .side .brand .wordmark b{font-size:1.5rem}
+  .side .tools{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+  .side .tools button{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;padding:10px 12px}
+  .nav{position:static;display:flex;flex-direction:column;gap:2px;padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:.95rem;min-height:44px;padding:10px 12px;color:var(--muted)}
+  .nav button[aria-pressed="true"]{background:var(--s1);color:var(--fg)}
+  .nav button[aria-pressed="true"]::before{top:10px;bottom:10px;inset-inline-start:0;width:2px;height:auto}
+  .nav .only-desk{display:flex}
+  main{max-width:1120px;width:100%;padding:40px 44px 48px}
+  .page-head h1{font-size:2rem}
+  .dash-head h1{font-size:2.4rem}
+  .dhero{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:48px;padding:36px 40px}
+  .ringbox{width:260px}
+  .dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dgrid .wide{grid-column:1/-1}
+  .ctabs{top:0}
+  #vCalc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start}
+  #vCalc>*{grid-column:1}
+  #vCalc>.page-head{grid-column:1/-1}
+  #vCalc>#result{grid-column:2;grid-row:2/span 5;position:sticky;top:24px}
+  #rlist{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #vSources,#vWork{max-width:900px}
 }
+@media (min-width:1400px){#rlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.chart .ln,.chart .avg,.chart .grid line,.chart .pt{vector-effect:non-scaling-stroke}
+@media (max-width:640px){.chart .ax{font-size:21px}.chart .pt{r:6px}}
+
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#10150a" stroke-width="2.6" stroke-linecap="round"><path d="M10 16h12"/><rect x="5" y="10" width="5" height="12" rx="1.5"/><rect x="22" y="10" width="5" height="12" rx="1.5"/><path d="M3 13v6M29 13v6"/></svg></div>
-      <div>
-        <h1>ميزان</h1>
-        <p class="sub">احسب سعراتك ووزّعها على هدفك، بأرقام من مصادر علمية.</p>
-      </div>
-    </div>
-    <div class="hbtns">
-      <button type="button" class="ghost" id="installBtn" hidden>📲 ثبّت</button>
-      <button type="button" class="iconbtn" id="themeBtn" aria-label="تبديل الوضع الفاتح والداكن"></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 32 32"><path d="M16 5v22M8 27h16M6 11h20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 11l-3.5 8a4 4 0 0 0 7 0L6 11zM26 11l-3.5 8a4 4 0 0 0 7 0L26 11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="5" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12V6.5M12 12l4 2.5"/></symbol>
+  <symbol id="i-meal" viewBox="0 0 24 24"><path d="M3.5 12h17a8.5 8.5 0 0 1-17 0zM12 3.5v3M8.5 5l1 2M15.5 5l-1 2"/></symbol>
+  <symbol id="i-work" viewBox="0 0 24 24"><path d="M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16M5.5 15l4-4.5 3.5 3 5.5-6.5"/><path d="M15 7h3.5v3.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h10.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+</svg>
+<div class="app">
+  <header class="mtop">
+    <a class="wordmark" href="#" data-go="tHome" aria-label="ميزان، الرئيسية"><svg class="mark"><use href="#i-mark"/></svg><span><b>ميزان</b><small>MIZAN</small></span></a>
+    <div class="tbtns">
+      <button type="button" class="iconbtn js-install" hidden aria-label="ثبّت التطبيق"><svg class="ic"><use href="#i-dl"/></svg></button>
+      <button type="button" class="iconbtn" data-go="tSources" aria-label="المصادر"><svg class="ic"><use href="#i-book"/></svg></button>
+      <button type="button" class="iconbtn js-theme" aria-label="تبديل الوضع الفاتح والداكن"><svg class="ic"><use href="#i-sun"/></svg></button>
     </div>
   </header>
 
-  <!-- CALCULATOR -->
-  <div id="vCalc" class="stack">
+  <aside class="side">
+    <div class="brand"><a class="wordmark" href="#" data-go="tHome" aria-label="ميزان، الرئيسية"><svg class="mark"><use href="#i-mark"/></svg><span><b>ميزان</b><small>MIZAN</small></span></a></div>
+    <nav class="nav" aria-label="الأقسام">
+      <button type="button" id="tHome"><svg class="ic"><use href="#i-home"/></svg><span>الرئيسية</span></button>
+      <button type="button" id="tCalc"><svg class="ic"><use href="#i-calc"/></svg><span>الحاسبة</span></button>
+      <button type="button" id="tRecipes"><svg class="ic"><use href="#i-meal"/></svg><span>الوجبات</span></button>
+      <button type="button" id="tWork"><svg class="ic"><use href="#i-work"/></svg><span>التمرين</span></button>
+      <button type="button" id="tTrack"><svg class="ic"><use href="#i-chart"/></svg><span>التقدّم</span></button>
+      <button type="button" id="tSources" class="only-desk"><svg class="ic"><use href="#i-book"/></svg><span>المصادر</span></button>
+    </nav>
+    <div class="tools">
+      <button type="button" class="ghost js-install" hidden><svg class="ic"><use href="#i-dl"/></svg>ثبّت التطبيق</button>
+      <button type="button" class="ghost js-theme"><svg class="ic"><use href="#i-sun"/></svg><span class="js-theme-t">الوضع الفاتح</span></button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- HOME -->
+    <div id="vHome" class="view"></div>
+
+    <!-- CALCULATOR -->
+    <div id="vCalc" class="view" hidden>
+    <header class="page-head"><p class="eyebrow">الحاسبة</p><h1>احتياجك اليومي</h1><p class="sub">الحرق الأساسي، ونشاطك، وتمارينك، وهدفك. كل رقم معه مصدره.</p></header>
     <section class="panel">
       <h2>قبل ما نبدأ</h2>
       <p class="note" style="margin-top:0">إذا ينطبق عليك أي بند، الحاسبة لا تعطيك خطة. هذه الحالات تحتاج طبيباً أو أخصائي تغذية يتابعك بنفسه.</p>
@@ -300,26 +480,35 @@ nav.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent
     </section>
 
     <section class="panel" id="result" aria-live="polite"></section>
-  </div>
+    </div>
 
-  <!-- RECIPES -->
-  <div id="vRecipes" class="stack" hidden>
-    <section class="panel" id="mealInfo"></section>
-    <div class="seg" role="group" aria-label="نوع الوصفة" id="rcats"></div>
-    <div id="rlist" class="stack"></div>
-    <p class="note">اللحم والدجاج والرز والبطاطس والمكرونة والبرغل والعدس توزن <b>نيئة</b> قبل الطبخ. القيم الغذائية تقريبية من جداول التركيب الغذائي القياسية (USDA)، وتختلف قليلاً حسب المنتج.</p>
-  </div>
+    <!-- MEALS -->
+    <div id="vRecipes" class="view" hidden>
+      <header class="page-head"><p class="eyebrow">الوجبات</p><h1>وجبات على مقاسك</h1><p class="sub">١٥٧ وصفة، مقاديرها تتعدل على حصة وجبتك من احتياجك.</p></header>
+      <section class="panel" id="mealInfo"></section>
+      <div class="ctabs" role="group" aria-label="نوع الوجبة" id="rcats"></div>
+      <div id="rlist"></div>
+      <p class="note">اللحم والدجاج والرز والبطاطس والمكرونة والبرغل والعدس توزن <b>نيئة</b> قبل الطبخ. القيم الغذائية تقريبية من جداول التركيب الغذائي القياسية (USDA)، وتختلف قليلاً حسب المنتج.</p>
+    </div>
 
-  <!-- WORKOUT -->
-  <div id="vWork" class="stack" hidden></div>
+    <!-- WORKOUT -->
+    <div id="vWork" class="view" hidden>
+      <header class="page-head"><p class="eyebrow">التمرين</p><h1>برنامج البناء العضلي</h1><p class="sub">٢ أو ٣ أو ٤ أيام، مع البدائل والمجموعات والراحة، ومبني على أدلة.</p></header>
+      <div id="wkBox" class="view"></div>
+    </div>
 
-  <!-- TRACK -->
-  <div id="vTrack" class="stack" hidden></div>
+    <!-- PROGRESS -->
+    <div id="vTrack" class="view" hidden>
+      <header class="page-head"><p class="eyebrow">التقدّم</p><h1>تقدّمك</h1><p class="sub">وزنك، والتزامك بالسعرات، وانتظام تمرينك. كل الأرقام من تسجيلاتك أنت.</p></header>
+      <div id="anBox" class="view"></div>
+      <div id="trackBox" class="view"></div>
+    </div>
 
-  <!-- SOURCES -->
-  <div id="vSources" class="stack" hidden>
+    <!-- SOURCES -->
+    <div id="vSources" class="view" hidden>
+      <header class="page-head"><p class="eyebrow">المصادر</p><h1>من وين جت الأرقام</h1></header>
     <section class="panel">
-      <h2>المصادر</h2>
+      <h2>قائمة المصادر</h2>
       <p class="note" style="margin-top:0">كل رقم في الحاسبة مأخوذ من أحد هذه المصادر، ومعه قوة الدليل. وما كان اختياراً من عندنا داخل نطاق المصدر، مكتوب أنه كذلك.</p>
       <div id="srcList"></div>
     </section>
@@ -337,21 +526,14 @@ nav.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent
       <h2>تنبيه</h2>
       <p style="margin:0">ميزان أداة تثقيفية، وليست تشخيصاً ولا بديلاً عن الطبيب. الأرقام تقديرات تبدأ بها، والمتابعة الأسبوعية هي التي تضبطها على جسمك. بياناتك تُحفظ في جوالك فقط، ولا تُرسل لأي جهة.</p>
     </section>
-  </div>
+    </div>
+
   <footer class="copy">
     <p>© ٢٠٢٦ «ميزان». جميع الحقوق محفوظة ومملوكة بالكامل لـ <bdi dir="ltr">Ph. Mahmoud Alhifdhi</bdi>.<br>يُمنع نسخ محتوى التطبيق أو تصميمه أو الكود الخاص به، أو إعادة نشره أو استخدامه تجارياً، دون إذن كتابي مسبق من المالك.</p>
     <p dir="ltr" lang="en">© 2026 Mizan. All rights reserved. Owned exclusively by Ph. Mahmoud Alhifdhi.<br>No part of this app's content, design or code may be copied, redistributed or used commercially without the owner's prior written permission.</p>
   </footer>
+  </main>
 </div>
-
-<nav class="tabs" aria-label="الأقسام">
-  <button type="button" id="tCalc"><span>⚖️</span>الحاسبة</button>
-  <button type="button" id="tRecipes"><span>🍽️</span>الوصفات</button>
-  <button type="button" id="tWork"><span>🏋️</span>التمرين</button>
-  <button type="button" id="tTrack"><span>📉</span>المتابعة</button>
-  <button type="button" id="tSources"><span>📚</span>المصادر</button>
-</nav>
-
 <script>
 const DATA = {"foods": [{"id": "chicken", "name": "صدر دجاج نيء", "kcal": 120, "p": 22.5, "c": 0, "f": 2.6, "role": "P", "unit_g": null, "unit": null}, {"id": "thigh", "name": "فخذ دجاج بدون جلد نيء", "kcal": 121, "p": 19.7, "c": 0, "f": 4.1, "role": "P", "unit_g": null, "unit": null}, {"id": "shrimp", "name": "روبيان نيء", "kcal": 85, "p": 20.1, "c": 0, "f": 0.5, "role": "P", "unit_g": null, "unit": null}, {"id": "tuna", "name": "تونة بالماء مصفّاة", "kcal": 116, "p": 25.5, "c": 0, "f": 0.8, "role": "P", "unit_g": null, "unit": null}, {"id": "salmon", "name": "سلمون نيء", "kcal": 208, "p": 20.4, "c": 0, "f": 13.4, "role": "P", "unit_g": null, "unit": null}, {"id": "fish", "name": "سمك أبيض نيء (هامور/بلطي)", "kcal": 96, "p": 20.1, "c": 0, "f": 1.7, "role": "P", "unit_g": null, "unit": null}, {"id": "beef", "name": "لحم بقري قليل الدهن نيء", "kcal": 137, "p": 21.4, "c": 0, "f": 5.0, "role": "P", "unit_g": null, "unit": null}, {"id": "lamb", "name": "لحم غنم قليل الدهن نيء", "kcal": 134, "p": 20.5, "c": 0, "f": 5.3, "role": "P", "unit_g": null, "unit": null}, {"id": "liver", "name": "كبدة نيئة", "kcal": 135, "p": 20.4, "c": 3.9, "f": 3.6, "role": "P", "unit_g": null, "unit": null}, {"id": "egg", "name": "بيض كامل", "kcal": 143, "p": 12.6, "c": 0.7, "f": 9.5, "role": "P", "unit_g": 50, "unit": "حبة"}, {"id": "greek", "name": "زبادي يوناني قليل الدسم", "kcal": 59, "p": 10.3, "c": 3.6, "f": 0.4, "role": "P", "unit_g": null, "unit": null}, {"id": "cottage", "name": "جبن قريش قليل الدسم", "kcal": 72, "p": 12.4, "c": 2.7, "f": 1.0, "role": "P", "unit_g": null, "unit": null}, {"id": "yogurt", "name": "زبادي عادي", "kcal": 61, "p": 3.5, "c": 4.7, "f": 3.3, "role": "V", "unit_g": null, "unit": null}, {"id": "milk", "name": "حليب قليل الدسم", "kcal": 42, "p": 3.4, "c": 5.0, "f": 1.0, "role": "V", "unit_g": null, "unit": null}, {"id": "laban", "name": "لبن (روب) قليل الدسم", "kcal": 40, "p": 3.3, "c": 4.8, "f": 0.9, "role": "V", "unit_g": null, "unit": null}, {"id": "feta", "name": "جبن فيتا", "kcal": 264, "p": 14.2, "c": 4.1, "f": 21.3, "role": "F", "unit_g": null, "unit": null}, {"id": "rice", "name": "رز أبيض نيء", "kcal": 365, "p": 7.1, "c": 80, "f": 0.7, "role": "C", "unit_g": null, "unit": null}, {"id": "oats", "name": "شوفان", "kcal": 389, "p": 16.9, "c": 66.3, "f": 6.9, "role": "C", "unit_g": null, "unit": null}, {"id": "bread", "name": "خبز عربي أبيض", "kcal": 275, "p": 9.1, "c": 55.7, "f": 1.2, "role": "C", "unit_g": null, "unit": null}, {"id": "breadw", "name": "خبز بر (قمح كامل)", "kcal": 262, "p": 9.8, "c": 55, "f": 2.6, "role": "C", "unit_g": null, "unit": null}, {"id": "toast", "name": "توست حبوب كاملة", "kcal": 252, "p": 12.5, "c": 43, "f": 3.5, "role": "C", "unit_g": 25, "unit": "شريحة"}, {"id": "pasta", "name": "مكرونة/شعيرية نيئة", "kcal": 371, "p": 13, "c": 75, "f": 1.5, "role": "C", "unit_g": null, "unit": null}, {"id": "bulgur", "name": "برغل/جريش نيء", "kcal": 342, "p": 12.3, "c": 75.9, "f": 1.3, "role": "C", "unit_g": null, "unit": null}, {"id": "potato", "name": "بطاطس نيئة", "kcal": 77, "p": 2.0, "c": 17.5, "f": 0.1, "role": "C", "unit_g": null, "unit": null}, {"id": "sweetp", "name": "بطاطا حلوة نيئة", "kcal": 86, "p": 1.6, "c": 20.1, "f": 0.1, "role": "C", "unit_g": null, "unit": null}, {"id": "lentils", "name": "عدس نيء", "kcal": 352, "p": 24.6, "c": 63.4, "f": 1.1, "role": "C", "unit_g": null, "unit": null}, {"id": "chickpea", "name": "حمص حب مطبوخ", "kcal": 164, "p": 8.9, "c": 27.4, "f": 2.6, "role": "C", "unit_g": null, "unit": null}, {"id": "fava", "name": "فول معلب", "kcal": 71, "p": 5.5, "c": 12.4, "f": 0.2, "role": "C", "unit_g": null, "unit": null}, {"id": "hummus", "name": "حمص بالطحينة", "kcal": 166, "p": 7.9, "c": 14.3, "f": 9.6, "role": "C", "unit_g": null, "unit": null}, {"id": "dates", "name": "تمر", "kcal": 280, "p": 2.0, "c": 75, "f": 0.2, "role": "C", "unit_g": 10, "unit": "حبة"}, {"id": "banana", "name": "موز", "kcal": 89, "p": 1.1, "c": 22.8, "f": 0.3, "role": "C", "unit_g": 120, "unit": "حبة"}, {"id": "apple", "name": "تفاح", "kcal": 52, "p": 0.3, "c": 13.8, "f": 0.2, "role": "C", "unit_g": 180, "unit": "حبة"}, {"id": "orange", "name": "برتقال", "kcal": 47, "p": 0.9, "c": 11.8, "f": 0.1, "role": "C", "unit_g": 150, "unit": "حبة"}, {"id": "straw", "name": "فراولة", "kcal": 32, "p": 0.7, "c": 7.7, "f": 0.3, "role": "C", "unit_g": null, "unit": null}, {"id": "mango", "name": "مانجو", "kcal": 60, "p": 0.8, "c": 15, "f": 0.4, "role": "C", "unit_g": null, "unit": null}, {"id": "melon", "name": "بطيخ", "kcal": 30, "p": 0.6, "c": 7.6, "f": 0.2, "role": "C", "unit_g": null, "unit": null}, {"id": "honey", "name": "عسل", "kcal": 304, "p": 0.3, "c": 82, "f": 0, "role": "C", "unit_g": null, "unit": null}, {"id": "oil", "name": "زيت زيتون", "kcal": 884, "p": 0, "c": 0, "f": 100, "role": "F", "unit_g": 5, "unit": "ملعقة صغيرة"}, {"id": "butter", "name": "زبدة", "kcal": 717, "p": 0.9, "c": 0.1, "f": 81, "role": "F", "unit_g": 5, "unit": "ملعقة صغيرة"}, {"id": "almond", "name": "لوز", "kcal": 579, "p": 21.2, "c": 21.6, "f": 49.9, "role": "F", "unit_g": null, "unit": null}, {"id": "walnut", "name": "عين الجمل", "kcal": 654, "p": 15.2, "c": 13.7, "f": 65.2, "role": "F", "unit_g": null, "unit": null}, {"id": "cashew", "name": "كاجو", "kcal": 553, "p": 18.2, "c": 30.2, "f": 43.8, "role": "F", "unit_g": null, "unit": null}, {"id": "pb", "name": "زبدة فول سوداني", "kcal": 588, "p": 25, "c": 20, "f": 50, "role": "F", "unit_g": null, "unit": null}, {"id": "tahini", "name": "طحينة", "kcal": 595, "p": 17, "c": 21, "f": 54, "role": "F", "unit_g": null, "unit": null}, {"id": "avocado", "name": "أفوكادو", "kcal": 160, "p": 2.0, "c": 8.5, "f": 14.7, "role": "F", "unit_g": null, "unit": null}, {"id": "tomato", "name": "طماطم", "kcal": 18, "p": 0.9, "c": 3.9, "f": 0.2, "role": "V", "unit_g": null, "unit": null}, {"id": "paste", "name": "معجون طماطم", "kcal": 82, "p": 4.3, "c": 18.9, "f": 0.5, "role": "V", "unit_g": null, "unit": null}, {"id": "cucumber", "name": "خيار", "kcal": 15, "p": 0.7, "c": 3.6, "f": 0.1, "role": "V", "unit_g": null, "unit": null}, {"id": "onion", "name": "بصل", "kcal": 40, "p": 1.1, "c": 9.3, "f": 0.1, "role": "V", "unit_g": null, "unit": null}, {"id": "garlic", "name": "ثوم", "kcal": 149, "p": 6.4, "c": 33, "f": 0.5, "role": "V", "unit_g": null, "unit": null}, {"id": "pepper", "name": "فلفل رومي", "kcal": 26, "p": 1.0, "c": 6.0, "f": 0.3, "role": "V", "unit_g": null, "unit": null}, {"id": "eggplant", "name": "باذنجان", "kcal": 25, "p": 1.0, "c": 5.9, "f": 0.2, "role": "V", "unit_g": null, "unit": null}, {"id": "zucchini", "name": "كوسا", "kcal": 17, "p": 1.2, "c": 3.1, "f": 0.3, "role": "V", "unit_g": null, "unit": null}, {"id": "broccoli", "name": "بروكلي", "kcal": 34, "p": 2.8, "c": 6.6, "f": 0.4, "role": "V", "unit_g": null, "unit": null}, {"id": "cauli", "name": "قرنبيط", "kcal": 25, "p": 1.9, "c": 5.0, "f": 0.3, "role": "V", "unit_g": null, "unit": null}, {"id": "carrot", "name": "جزر", "kcal": 41, "p": 0.9, "c": 9.6, "f": 0.2, "role": "V", "unit_g": null, "unit": null}, {"id": "spinach", "name": "سبانخ", "kcal": 23, "p": 2.9, "c": 3.6, "f": 0.4, "role": "V", "unit_g": null, "unit": null}, {"id": "lettuce", "name": "خس", "kcal": 15, "p": 1.4, "c": 2.9, "f": 0.2, "role": "V", "unit_g": null, "unit": null}, {"id": "mushroom", "name": "فطر", "kcal": 22, "p": 3.1, "c": 3.3, "f": 0.3, "role": "V", "unit_g": null, "unit": null}, {"id": "okra", "name": "بامية", "kcal": 33, "p": 1.9, "c": 7.5, "f": 0.2, "role": "V", "unit_g": null, "unit": null}, {"id": "beans", "name": "فاصوليا خضراء", "kcal": 31, "p": 1.8, "c": 7.0, "f": 0.2, "role": "V", "unit_g": null, "unit": null}, {"id": "parsley", "name": "بقدونس", "kcal": 36, "p": 3.0, "c": 6.3, "f": 0.8, "role": "V", "unit_g": null, "unit": null}, {"id": "lemon", "name": "عصير ليمون", "kcal": 22, "p": 0.4, "c": 6.9, "f": 0.2, "role": "V", "unit_g": null, "unit": null}, {"id": "camel", "name": "لحم حاشي قليل الدهن نيء", "kcal": 120, "p": 20.5, "c": 0, "f": 2.8, "role": "P", "unit_g": null, "unit": null}, {"id": "tuna_oil", "name": "تونة بالزيت مصفّاة", "kcal": 198, "p": 29.1, "c": 0, "f": 8.2, "role": "P", "unit_g": null, "unit": null}, {"id": "bread_p", "name": "خبز بروتين", "kcal": 260, "p": 18, "c": 35, "f": 5, "role": "C", "unit_g": null, "unit": null}, {"id": "toast_w", "name": "توست أبيض", "kcal": 266, "p": 8.9, "c": 49, "f": 3.3, "role": "C", "unit_g": 25, "unit": "شريحة"}, {"id": "crumbs", "name": "بقسماط (فتات خبز)", "kcal": 395, "p": 13.4, "c": 72, "f": 5.3, "role": "C", "unit_g": null, "unit": null}], "recipes": {"فطور": [{"name": "شكشوكة", "items": [{"id": "egg", "g": 200}, {"id": "tomato", "g": 200}, {"id": "onion", "g": 40}, {"id": "pepper", "g": 50}, {"id": "oil", "g": 5}, {"id": "bread", "g": 70}], "how": "قلّب البصل والفلفل بالزيت، أضف الطماطم حتى تتسبك، ثم اكسر البيض فوقها وغطّها حتى ينضج."}, {"name": "فول مدمس بالبيض", "items": [{"id": "fava", "g": 250}, {"id": "egg", "g": 100}, {"id": "tomato", "g": 60}, {"id": "onion", "g": 20}, {"id": "lemon", "g": 10}, {"id": "oil", "g": 7}, {"id": "breadw", "g": 70}], "how": "سخّن الفول واهرسه مع الليمون والكمون، وزيّنه بالطماطم والبصل وزيت الزيتون. معه بيض مسلوق وخبز بر."}, {"name": "بيض مسلوق وتوست بالأفوكادو", "items": [{"id": "egg", "g": 150}, {"id": "toast", "g": 75}, {"id": "avocado", "g": 50}, {"id": "tomato", "g": 80}], "how": "اهرس الأفوكادو بالليمون والملح وافرده على التوست، ومعه البيض المسلوق والطماطم."}, {"name": "شوفان بالزبادي اليوناني والموز", "items": [{"id": "oats", "g": 60}, {"id": "greek", "g": 200}, {"id": "banana", "g": 100}, {"id": "honey", "g": 10}, {"id": "almond", "g": 10}], "how": "اطبخ الشوفان بالماء دقيقتين، ثم أضف الزبادي والموز والعسل واللوز."}, {"name": "أومليت سبانخ وفطر بالفيتا", "items": [{"id": "egg", "g": 150}, {"id": "feta", "g": 30}, {"id": "spinach", "g": 50}, {"id": "mushroom", "g": 50}, {"id": "oil", "g": 5}, {"id": "breadw", "g": 60}], "how": "قلّب الفطر والسبانخ بالزيت، صب البيض المخفوق ورش الفيتا واطوِها."}, {"name": "بيض بالطماطم", "items": [{"id": "egg", "g": 200}, {"id": "tomato", "g": 200}, {"id": "onion", "g": 40}, {"id": "oil", "g": 5}, {"id": "toast", "g": 75}], "how": "اطبخ الطماطم والبصل بالزيت حتى تتسبك، ثم أضف البيض وقلّب."}, {"name": "حمص بالطحينة مع بيض", "items": [{"id": "hummus", "g": 80}, {"id": "egg", "g": 100}, {"id": "breadw", "g": 70}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 80}], "how": "صحن حمص مع بيض مسلوق وخضار وخبز بر."}, {"name": "ساندويتش تونة", "items": [{"id": "tuna", "g": 100}, {"id": "egg", "g": 50}, {"id": "breadw", "g": 80}, {"id": "lettuce", "g": 30}, {"id": "tomato", "g": 60}, {"id": "lemon", "g": 10}, {"id": "oil", "g": 5}], "how": "اخلط التونة بالليمون وزيت الزيتون والفلفل الأسود، وضعها في الخبز مع الخضار وبيضة مسلوقة."}, {"name": "بلاليط بالبيض", "items": [{"id": "pasta", "g": 60}, {"id": "egg", "g": 150}, {"id": "butter", "g": 5}, {"id": "honey", "g": 10}], "how": "اسلق الشعيرية وحلّها بالعسل والهيل والزعفران، وضع فوقها أومليت مطبوخة بالزبدة."}, {"name": "مطبق دجاج منزلي", "items": [{"id": "chicken", "g": 120}, {"id": "egg", "g": 50}, {"id": "bread", "g": 80}, {"id": "onion", "g": 40}, {"id": "pepper", "g": 40}, {"id": "oil", "g": 7}], "how": "اطبخ الدجاج المفروم مع البصل والفلفل، واخلطه ببيضة. احشُ به الخبز واطوِه، واحمّره على المقلاة بالزيت."}, {"name": "معصوب صحي", "items": [{"id": "breadw", "g": 70}, {"id": "banana", "g": 120}, {"id": "dates", "g": 20}, {"id": "greek", "g": 150}, {"id": "honey", "g": 10}], "how": "افرك الخبز المحمّص مع الموز والتمر، وقدّمه مع زبادي يوناني ورشة عسل."}, {"name": "كبدة صباحية", "items": [{"id": "liver", "g": 150}, {"id": "onion", "g": 50}, {"id": "tomato", "g": 60}, {"id": "pepper", "g": 40}, {"id": "oil", "g": 7}, {"id": "bread", "g": 70}], "how": "قطّع الكبدة صغيرة واطبخها على نار عالية مع البصل والفلفل والبهارات، ثم أضف الطماطم."}, {"name": "جبن قريش وبيض وتوست", "items": [{"id": "cottage", "g": 200}, {"id": "egg", "g": 50}, {"id": "toast", "g": 75}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}, {"id": "oil", "g": 5}], "how": "جبن قريش بزيت الزيتون والزعتر، مع بيضة مسلوقة وتوست وخضار."}, {"name": "بان كيك الشوفان والموز", "items": [{"id": "oats", "g": 50}, {"id": "egg", "g": 100}, {"id": "banana", "g": 100}, {"id": "greek", "g": 100}, {"id": "honey", "g": 10}], "how": "اخلط الشوفان والبيض والموز في الخلاط، واطبخها أقراصاً على مقلاة غير لاصقة. تؤكل مع الزبادي والعسل."}, {"name": "شوربة عدس وبيضة", "items": [{"id": "lentils", "g": 60}, {"id": "egg", "g": 50}, {"id": "onion", "g": 40}, {"id": "carrot", "g": 50}, {"id": "oil", "g": 7}, {"id": "breadw", "g": 50}], "how": "اسلق العدس مع البصل والجزر والكمون، واخلطها ناعمة. معها بيضة مسلوقة وخبز."}, {"name": "ساندويتش دجاج مشوي", "items": [{"id": "chicken", "g": 120}, {"id": "breadw", "g": 80}, {"id": "lettuce", "g": 30}, {"id": "tomato", "g": 60}, {"id": "greek", "g": 50}, {"id": "oil", "g": 5}], "how": "اشوِ الدجاج متبّلاً وقطّعه شرائح، ولفّه بالخبز مع الخضار وصوص الزبادي بالثوم."}, {"name": "بطاطا حلوة بالبيض والسبانخ", "items": [{"id": "sweetp", "g": 200}, {"id": "egg", "g": 150}, {"id": "spinach", "g": 60}, {"id": "oil", "g": 5}], "how": "اشوِ البطاطا مكعبات في الفرن، وقدّمها مع البيض والسبانخ المقلّبة بالزيت."}, {"name": "زبادي يوناني بالفواكه وتوست بالبيض", "items": [{"id": "greek", "g": 250}, {"id": "straw", "g": 100}, {"id": "walnut", "g": 15}, {"id": "egg", "g": 50}, {"id": "toast", "g": 50}], "how": "زبادي يوناني مع الفراولة والجوز، ومعه توست وبيضة مسلوقة."}, {"name": "أومليت روبيان", "items": [{"id": "shrimp", "g": 120}, {"id": "egg", "g": 100}, {"id": "onion", "g": 30}, {"id": "pepper", "g": 40}, {"id": "oil", "g": 5}, {"id": "bread", "g": 60}], "how": "قلّب الروبيان والبصل والفلفل بالزيت دقيقتين، ثم صب البيض المخفوق واطبخه."}, {"name": "فتة حمص بالزبادي", "items": [{"id": "chickpea", "g": 120}, {"id": "greek", "g": 150}, {"id": "breadw", "g": 40}, {"id": "tahini", "g": 10}, {"id": "garlic", "g": 5}, {"id": "lemon", "g": 10}], "how": "رتّب الخبز المحمّص ثم الحمص الساخن، وفوقه الزبادي المخلوط بالطحينة والثوم والليمون."}, {"name": "شكشوكة بالخبز", "items": [{"id": "egg", "g": 200}, {"id": "tomato", "g": 200}, {"id": "onion", "g": 40}, {"id": "pepper", "g": 50}, {"id": "oil", "g": 5}, {"id": "bread", "g": 70}], "how": "قلّب البصل والفلفل بالزيت، أضف الطماطم المفرومة حتى تتسبك، ثم اكسر ٤ بيضات فوقها وغطّها حتى تنضج. تؤكل بالخبز."}, {"name": "بيض مسلوق وتونة على توست حبوب", "items": [{"id": "egg", "g": 150}, {"id": "tuna_oil", "g": 60}, {"id": "toast", "g": 75}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}], "how": "اسلق ٣ بيضات. افرد التونة المصفّاة على ٣ شرائح توست حبوب، ومعها الخيار والطماطم."}, {"name": "عجة خضار بالزبدة + موزة", "items": [{"id": "egg", "g": 200}, {"id": "zucchini", "g": 80}, {"id": "tomato", "g": 80}, {"id": "onion", "g": 30}, {"id": "butter", "g": 5}, {"id": "toast_w", "g": 75}, {"id": "banana", "g": 120}], "how": "اخفق ٤ بيضات مع الكوسا والطماطم والبصل المبشور، واطبخها بالزبدة على نار هادئة. معها ٣ شرائح توست وموزة."}, {"name": "ساندويتش تونة بخبز البروتين", "items": [{"id": "tuna_oil", "g": 80}, {"id": "bread_p", "g": 80}, {"id": "egg", "g": 50}, {"id": "tomato", "g": 60}, {"id": "lettuce", "g": 30}, {"id": "lemon", "g": 10}, {"id": "walnut", "g": 15}], "how": "اخلط التونة بالليمون والفلفل الأسود، وضعها في خبز البروتين مع الخس والطماطم. معها بيضة مسلوقة وحفنة عين جمل."}, {"name": "بيض ولبن وتمر", "items": [{"id": "egg", "g": 150}, {"id": "bread", "g": 70}, {"id": "laban", "g": 250}, {"id": "dates", "g": 30}, {"id": "cucumber", "g": 100}], "how": "٣ بيضات مسلوقة أو مقلية بدون زيت، مع خبز وخيار. كأس لبن و٣ تمرات."}, {"name": "بيض بالزبدة على توست + زبادي وتفاحة", "items": [{"id": "egg", "g": 150}, {"id": "butter", "g": 5}, {"id": "toast", "g": 75}, {"id": "yogurt", "g": 170}, {"id": "apple", "g": 180}], "how": "اقلِ ٣ بيضات بملعقة زبدة صغيرة وضعها على ٣ شرائح توست حبوب. معها علبة زبادي وتفاحة."}, {"name": "لفائف دجاج صباحية + موزة", "items": [{"id": "chicken", "g": 120}, {"id": "oil", "g": 5}, {"id": "bread", "g": 70}, {"id": "tomato", "g": 80}, {"id": "lettuce", "g": 30}, {"id": "yogurt", "g": 50}, {"id": "banana", "g": 120}], "how": "قطّع الدجاج شرائح رفيعة وتبّله، واشوه بملعقة زيت. لفّه بالخبز مع الخضار وصوص زبادي بالثوم الخفيف أو النعناع. معه موزة."}, {"name": "طماطم وبيض (بيض بالطماطم)", "items": [{"id": "egg", "g": 200}, {"id": "tomato", "g": 200}, {"id": "onion", "g": 40}, {"id": "oil", "g": 5}, {"id": "toast_w", "g": 75}], "how": "اطبخ الطماطم والبصل بالزيت حتى تتسبك، ثم أضف ٤ بيضات وقلّبها. تؤكل مع ٣ شرائح توست."}, {"name": "بيض باللحم المفروم", "items": [{"id": "camel", "g": 100}, {"id": "egg", "g": 100}, {"id": "onion", "g": 30}, {"id": "tomato", "g": 80}, {"id": "oil", "g": 5}, {"id": "bread", "g": 70}], "how": "حمّر اللحم المفروم مع البصل بملعقة زيت، أضف الطماطم ثم بيضتين وقلّب. يؤكل بالخبز."}, {"name": "ساندويتش بيض وتونة بالماء + برتقالة", "items": [{"id": "egg", "g": 100}, {"id": "tuna", "g": 80}, {"id": "bread", "g": 80}, {"id": "cucumber", "g": 80}, {"id": "tomato", "g": 70}, {"id": "orange", "g": 150}, {"id": "walnut", "g": 10}], "how": "اهرس بيضتين مسلوقتين مع التونة والليمون، وضعها في الخبز مع الخيار والطماطم. معها برتقالة وقليل من عين الجمل."}, {"name": "توست حبوب بالبيض والزبدة والطماطم", "items": [{"id": "egg", "g": 150}, {"id": "butter", "g": 5}, {"id": "toast", "g": 75}, {"id": "tomato", "g": 100}], "how": "اقلِ ٣ بيضات بالزبدة، وقدّمها على ٣ شرائح توست حبوب مع طماطم مقطعة."}, {"name": "عجة بطاطس (تورتيا)", "items": [{"id": "egg", "g": 200}, {"id": "potato", "g": 150}, {"id": "onion", "g": 40}, {"id": "oil", "g": 7}], "how": "قطّع البطاطس شرائح رفيعة واطبخها مع البصل بالزيت على نار هادئة حتى تطرى، ثم صب عليها البيض المخفوق وغطّها حتى تنضج."}, {"name": "ساندويتش دجاج وبيض", "items": [{"id": "chicken", "g": 80}, {"id": "egg", "g": 100}, {"id": "bread", "g": 70}, {"id": "lettuce", "g": 30}, {"id": "tomato", "g": 60}], "how": "دجاج مشوي شرائح مع بيضتين مسلوقتين في خبز عربي، مع خس وطماطم."}, {"name": "معصوب خفيف مع بيض", "items": [{"id": "bread", "g": 70}, {"id": "banana", "g": 120}, {"id": "dates", "g": 10}, {"id": "yogurt", "g": 170}, {"id": "egg", "g": 100}], "how": "افرك الخبز مع الموز والتمر، وقدّمه مع علبة زبادي وبيضتين مسلوقتين للبروتين."}, {"name": "بيض مسلوق مع خبز البروتين", "items": [{"id": "egg", "g": 150}, {"id": "bread_p", "g": 80}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 80}], "how": "٣ بيضات مسلوقة مع خبز البروتين وخيار وطماطم."}, {"name": "تونة بالطماطم والبصل", "items": [{"id": "tuna", "g": 100}, {"id": "tomato", "g": 100}, {"id": "onion", "g": 30}, {"id": "oil", "g": 5}, {"id": "bread", "g": 70}], "how": "قلّب البصل بالزيت، أضف الطماطم حتى تتسبك، ثم التونة المصفّاة دقيقتين. كُلها بالخبز."}, {"name": "أومليت بروكلي وفلفل + برتقالة", "items": [{"id": "egg", "g": 200}, {"id": "broccoli", "g": 80}, {"id": "pepper", "g": 50}, {"id": "oil", "g": 5}, {"id": "toast", "g": 50}, {"id": "orange", "g": 150}], "how": "قلّب البروكلي والفلفل بالزيت، صب ٤ بيضات مخفوقة وغطّها. معها شريحتين توست وبرتقالة."}, {"name": "صحن بيض وتمر وزبادي", "items": [{"id": "egg", "g": 150}, {"id": "dates", "g": 30}, {"id": "yogurt", "g": 170}, {"id": "toast", "g": 25}], "how": "٣ بيضات مسلوقة مع ٣ تمرات وزبادي وشريحة توست."}, {"name": "سلطة بيض بالزبادي على توست", "items": [{"id": "egg", "g": 150}, {"id": "yogurt", "g": 60}, {"id": "lemon", "g": 5}, {"id": "toast", "g": 75}, {"id": "lettuce", "g": 30}], "how": "اهرس ٣ بيضات مسلوقة مع الزبادي والليمون والملح والفلفل، وافردها على التوست مع خس."}, {"name": "دجاج مفروم بالخضار مع خبز", "items": [{"id": "chicken", "g": 120}, {"id": "zucchini", "g": 80}, {"id": "onion", "g": 30}, {"id": "tomato", "g": 80}, {"id": "oil", "g": 5}, {"id": "bread", "g": 70}], "how": "افرم صدر الدجاج وحمّره مع البصل بالزيت، أضف الكوسا والطماطم والبهارات حتى تنضج."}], "غداء": [{"name": "كبسة دجاج", "items": [{"id": "chicken", "g": 180}, {"id": "rice", "g": 80}, {"id": "onion", "g": 40}, {"id": "tomato", "g": 100}, {"id": "paste", "g": 15}, {"id": "carrot", "g": 30}, {"id": "oil", "g": 10}], "how": "حمّر البصل بالزيت، وأضف الدجاج والبهارات والطماطم والمعجون والجزر، ثم الماء والرز، واطبخها على نار هادئة."}, {"name": "كبسة لحم", "items": [{"id": "lamb", "g": 170}, {"id": "rice", "g": 80}, {"id": "onion", "g": 40}, {"id": "tomato", "g": 100}, {"id": "paste", "g": 15}, {"id": "oil", "g": 8}], "how": "اسلق اللحم مع البصل والبهارات حتى ينضج، ثم أضف الطماطم والمعجون، ثم الرز في المرق."}, {"name": "مندي دجاج بالفرن", "items": [{"id": "thigh", "g": 180}, {"id": "rice", "g": 80}, {"id": "onion", "g": 30}, {"id": "garlic", "g": 5}, {"id": "oil", "g": 7}], "how": "تبّل الدجاج ببهارات المندي، واطبخ الرز بالمرق. ضع الدجاج فوق الرز وغطّه بالقصدير، واخبزه ساعة على ١٨٠°."}, {"name": "كبسة روبيان", "items": [{"id": "shrimp", "g": 200}, {"id": "rice", "g": 80}, {"id": "onion", "g": 40}, {"id": "tomato", "g": 100}, {"id": "paste", "g": 15}, {"id": "pepper", "g": 50}, {"id": "oil", "g": 10}], "how": "حمّر البصل والفلفل، أضف الطماطم والمعجون والبهارات والماء، ثم الرز. أضف الروبيان آخر ٨ دقائق."}, {"name": "صينية دجاج بالبطاطس والخضار", "items": [{"id": "chicken", "g": 180}, {"id": "potato", "g": 300}, {"id": "carrot", "g": 80}, {"id": "onion", "g": 50}, {"id": "pepper", "g": 80}, {"id": "tomato", "g": 100}, {"id": "oil", "g": 10}], "how": "رتّب الدجاج والخضار في صينية مع الزيت والبهارات وصلصة الطماطم. غطّها ٣٥ دقيقة على ٢٠٠°، ثم اكشفها ١٥ دقيقة."}, {"name": "مقلوبة باذنجان وقرنبيط", "items": [{"id": "chicken", "g": 160}, {"id": "rice", "g": 75}, {"id": "eggplant", "g": 200}, {"id": "cauli", "g": 150}, {"id": "onion", "g": 30}, {"id": "tomato", "g": 80}, {"id": "oil", "g": 12}], "how": "اشوِ الباذنجان والقرنبيط بالفرن بدل القلي. رتّب الدجاج والخضار والطماطم ثم الرز، وأضف المرق واطبخها ثم اقلبها."}, {"name": "صالونة لحم بالخضار مع رز", "items": [{"id": "lamb", "g": 160}, {"id": "potato", "g": 150}, {"id": "zucchini", "g": 100}, {"id": "carrot", "g": 60}, {"id": "tomato", "g": 150}, {"id": "paste", "g": 15}, {"id": "onion", "g": 40}, {"id": "oil", "g": 8}, {"id": "rice", "g": 50}], "how": "حمّر البصل واللحم، وأضف الطماطم والمعجون والبهارات والماء حتى ينضج. أضف الخضار، وتؤكل مع الرز."}, {"name": "هريس بالدجاج", "items": [{"id": "chicken", "g": 170}, {"id": "bulgur", "g": 70}, {"id": "onion", "g": 30}, {"id": "butter", "g": 5}], "how": "اطبخ الحب مع الدجاج والماء والملح والقرفة على نار هادئة حتى يتهرّس، واضربه بالملعقة. زيّنه بالبصل المحمّر والزبدة."}, {"name": "جريش بالدجاج", "items": [{"id": "chicken", "g": 160}, {"id": "bulgur", "g": 70}, {"id": "yogurt", "g": 100}, {"id": "onion", "g": 40}, {"id": "butter", "g": 7}], "how": "اطبخ الجريش مع الدجاج والماء حتى ينضج، وأضف الزبادي آخر ١٠ دقائق. يُزيّن بالبصل المحمّر بالزبدة."}, {"name": "برياني دجاج", "items": [{"id": "chicken", "g": 170}, {"id": "yogurt", "g": 80}, {"id": "rice", "g": 80}, {"id": "onion", "g": 60}, {"id": "tomato", "g": 80}, {"id": "butter", "g": 8}], "how": "تبّل الدجاج بالزبادي والبهارات، وحمّر البصل بالزبدة ثم أضف الدجاج والطماطم. رتّب الطبقات مع الرز نصف المسلوق، وأكمل على البخار."}, {"name": "سمك صيادية", "items": [{"id": "fish", "g": 220}, {"id": "rice", "g": 75}, {"id": "onion", "g": 60}, {"id": "oil", "g": 10}, {"id": "lemon", "g": 15}], "how": "حمّر البصل حتى يغمق، واطبخ الرز بمرق السمك والكمون. اشوِ السمك متبّلاً بالليمون."}, {"name": "سلمون بالفرن مع بطاطا حلوة وبروكلي", "items": [{"id": "salmon", "g": 150}, {"id": "sweetp", "g": 250}, {"id": "broccoli", "g": 150}, {"id": "oil", "g": 3}], "how": "اخبز السلمون والبطاطا ١٥–٢٠ دقيقة على ٢٠٠°، وأضف البروكلي آخر ١٠ دقائق."}, {"name": "مكرونة دجاج بالصلصة الحمراء", "items": [{"id": "chicken", "g": 170}, {"id": "pasta", "g": 80}, {"id": "tomato", "g": 200}, {"id": "paste", "g": 15}, {"id": "onion", "g": 40}, {"id": "garlic", "g": 5}, {"id": "oil", "g": 7}], "how": "اطبخ الدجاج مكعبات، وأضف البصل والثوم والطماطم والمعجون. اخلطها مع المكرونة المسلوقة."}, {"name": "مكرونة باللحم المفروم", "items": [{"id": "beef", "g": 160}, {"id": "pasta", "g": 80}, {"id": "tomato", "g": 200}, {"id": "paste", "g": 15}, {"id": "onion", "g": 40}, {"id": "carrot", "g": 50}, {"id": "oil", "g": 5}], "how": "حمّر اللحم مع البصل والجزر المبشور، وأضف الطماطم والمعجون واتركها تتسبك. تؤكل مع المكرونة."}, {"name": "شاورما دجاج", "items": [{"id": "chicken", "g": 180}, {"id": "bread", "g": 120}, {"id": "yogurt", "g": 60}, {"id": "tomato", "g": 80}, {"id": "lettuce", "g": 40}, {"id": "cucumber", "g": 50}, {"id": "oil", "g": 7}], "how": "تبّل الدجاج ببهارات الشاورما والليمون والزيت واشوه، ثم قطّعه شرائح ولفّه مع صوص الزبادي والخضار."}, {"name": "كفتة مشوية مع برغل", "items": [{"id": "beef", "g": 170}, {"id": "bulgur", "g": 70}, {"id": "onion", "g": 40}, {"id": "parsley", "g": 20}, {"id": "tomato", "g": 100}, {"id": "oil", "g": 7}], "how": "افرم اللحم مع البصل والبقدونس والبهارات، واعمله أصابع واشوه. البرغل يُطبخ بالطماطم."}, {"name": "دجاج بالكاري مع رز", "items": [{"id": "chicken", "g": 170}, {"id": "yogurt", "g": 100}, {"id": "onion", "g": 50}, {"id": "tomato", "g": 100}, {"id": "oil", "g": 8}, {"id": "rice", "g": 70}], "how": "حمّر البصل، وأضف الدجاج والكاري والطماطم، ثم الزبادي على نار هادئة. يُقدّم مع الرز."}, {"name": "بامية باللحم مع رز", "items": [{"id": "lamb", "g": 150}, {"id": "okra", "g": 200}, {"id": "tomato", "g": 150}, {"id": "paste", "g": 15}, {"id": "garlic", "g": 5}, {"id": "oil", "g": 8}, {"id": "rice", "g": 70}], "how": "اطبخ اللحم حتى ينضج، وأضف الطماطم والمعجون والبامية والثوم المقلي بالكزبرة."}, {"name": "فاصوليا خضراء باللحم مع رز", "items": [{"id": "beef", "g": 160}, {"id": "beans", "g": 200}, {"id": "tomato", "g": 150}, {"id": "onion", "g": 40}, {"id": "oil", "g": 8}, {"id": "rice", "g": 70}], "how": "حمّر اللحم والبصل، وأضف الفاصوليا والطماطم والبهارات والماء حتى تنضج."}, {"name": "روبيان بالثوم والليمون مع مكرونة", "items": [{"id": "shrimp", "g": 200}, {"id": "pasta", "g": 80}, {"id": "garlic", "g": 10}, {"id": "lemon", "g": 15}, {"id": "oil", "g": 10}, {"id": "parsley", "g": 15}], "how": "قلّب الثوم بالزيت، وأضف الروبيان ٣–٤ دقائق، ثم الليمون والبقدونس والمكرونة المسلوقة."}, {"name": "كبسة دجاج خفيفة", "items": [{"id": "chicken", "g": 180}, {"id": "rice", "g": 80}, {"id": "onion", "g": 40}, {"id": "tomato", "g": 100}, {"id": "paste", "g": 15}, {"id": "carrot", "g": 30}, {"id": "oil", "g": 10}], "how": "حمّر البصل بملعقتين صغيرتين زيت، وأضف الدجاج والبهارات والطماطم والمعجون والجزر المبشور. أضف ماء الكبسة، ثم الرز النيء بعد وزنه، واطبخه على نار هادئة. الزيت محسوب فلا تزد عليه."}, {"name": "كبسة لحم حاشي", "items": [{"id": "camel", "g": 180}, {"id": "rice", "g": 80}, {"id": "onion", "g": 40}, {"id": "tomato", "g": 100}, {"id": "paste", "g": 15}, {"id": "oil", "g": 10}], "how": "اطبخ اللحم في القدر (أو بقدر الضغط) مع البصل والبهارات حتى ينضج، ثم أضف الطماطم والمعجون. أضف الرز بعد وزنه نيئاً. أزل الدهن الظاهر عن اللحم قبل الطبخ."}, {"name": "دجاج مقرمش بالقلاية الهوائية أو الفرن + بطاطس ودجز", "items": [{"id": "chicken", "g": 150}, {"id": "crumbs", "g": 25}, {"id": "egg", "g": 50}, {"id": "potato", "g": 300}, {"id": "oil", "g": 10}, {"id": "lettuce", "g": 60}, {"id": "tomato", "g": 80}], "how": "غمّس قطع الدجاج في بيضة مخفوقة ثم في البقسماط المتبّل، ورشّ عليها نصف الزيت. ضعها في القلاية الهوائية ٢٠٠° لمدة ١٥–١٨ دقيقة. قطّع البطاطس ودجز مع باقي الزيت والبهارات، واخبزها ٢٠–٢٥ دقيقة."}, {"name": "دجاج مشوي ورز وسلطة", "items": [{"id": "chicken", "g": 180}, {"id": "rice", "g": 80}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}, {"id": "lettuce", "g": 50}, {"id": "lemon", "g": 15}, {"id": "oil", "g": 10}], "how": "اشوِ الدجاج متبّلاً بالليمون والبهارات. اطبخ الرز بالماء والملح. السلطة بالليمون وزيت الزيتون."}, {"name": "مقلوبة باذنجان وقرنبيط بالدجاج", "items": [{"id": "chicken", "g": 160}, {"id": "rice", "g": 75}, {"id": "eggplant", "g": 200}, {"id": "cauli", "g": 150}, {"id": "onion", "g": 30}, {"id": "tomato", "g": 80}, {"id": "oil", "g": 12}], "how": "اشوِ الباذنجان والقرنبيط في الفرن بعد دهنها بالزيت بدل القلي. رتّب الدجاج المسلوق والخضار في القدر، ثم الطماطم والرز، وأضف المرق واطبخها ثم اقلبها."}, {"name": "صالونة حاشي بالخضار مع رز", "items": [{"id": "camel", "g": 170}, {"id": "potato", "g": 150}, {"id": "zucchini", "g": 100}, {"id": "carrot", "g": 60}, {"id": "tomato", "g": 150}, {"id": "paste", "g": 15}, {"id": "onion", "g": 40}, {"id": "oil", "g": 10}, {"id": "rice", "g": 50}], "how": "حمّر البصل واللحم، أضف الطماطم والمعجون والبهارات والماء، واتركها حتى ينضج اللحم. أضف البطاطس والجزر ثم الكوسا. تؤكل مع رز مطبوخ."}, {"name": "دجاج بالبروكلي والفلفل مع رز", "items": [{"id": "chicken", "g": 180}, {"id": "broccoli", "g": 150}, {"id": "pepper", "g": 80}, {"id": "onion", "g": 40}, {"id": "oil", "g": 10}, {"id": "rice", "g": 75}], "how": "قطّع الدجاج مكعبات وقلّبه على نار عالية بالزيت، ثم أضف البصل والفلفل والبروكلي ٤–٥ دقائق مع ثوم وزنجبيل وبهارات. يؤكل مع الرز."}, {"name": "شاورما دجاج منزلية", "items": [{"id": "chicken", "g": 180}, {"id": "bread", "g": 120}, {"id": "yogurt", "g": 60}, {"id": "tomato", "g": 80}, {"id": "lettuce", "g": 40}, {"id": "cucumber", "g": 50}, {"id": "oil", "g": 7}], "how": "تبّل الدجاج ببهارات الشاورما والليمون والزيت، واشوه في الفرن أو المقلاة ثم قطّعه شرائح. صوص الزبادي بالثوم والليمون. لفّه في خبزتين مع الخضار."}, {"name": "برياني دجاج خفيف بالزبادي", "items": [{"id": "chicken", "g": 170}, {"id": "yogurt", "g": 80}, {"id": "rice", "g": 80}, {"id": "onion", "g": 60}, {"id": "tomato", "g": 80}, {"id": "butter", "g": 8}], "how": "تبّل الدجاج بالزبادي وبهارات البرياني ساعة. حمّر البصل بالزبدة، وأضف الدجاج والطماطم حتى ينضج. اسلق الرز نصف سلقة، ثم رتّب الطبقات وأكمل على البخار ٢٠ دقيقة."}, {"name": "مندي دجاج", "items": [{"id": "chicken", "g": 180}, {"id": "rice", "g": 80}, {"id": "onion", "g": 40}, {"id": "butter", "g": 8}, {"id": "tomato", "g": 60}], "how": "تبّل الدجاج ببهارات المندي واشوه في الفرن. اطبخ الرز مع البصل والزبدة ومرق الدجاج، وقدّمه مع دقوس طماطم."}, {"name": "صالونة دجاج بالكوسا والبطاطس مع رز", "items": [{"id": "chicken", "g": 170}, {"id": "zucchini", "g": 120}, {"id": "potato", "g": 120}, {"id": "tomato", "g": 150}, {"id": "paste", "g": 15}, {"id": "onion", "g": 40}, {"id": "oil", "g": 8}, {"id": "rice", "g": 55}], "how": "حمّر البصل والدجاج، أضف الطماطم والمعجون والبهارات والماء، ثم البطاطس والكوسا حتى تنضج."}, {"name": "كبسة تونة", "items": [{"id": "tuna", "g": 150}, {"id": "rice", "g": 80}, {"id": "onion", "g": 40}, {"id": "tomato", "g": 100}, {"id": "paste", "g": 15}, {"id": "carrot", "g": 40}, {"id": "oil", "g": 8}], "how": "حمّر البصل، أضف الطماطم والمعجون والجزر وبهارات الكبسة والماء ثم الرز. أضف التونة المصفّاة قبل نهاية الطبخ."}, {"name": "دجاج تكا مع رز وسلطة", "items": [{"id": "chicken", "g": 180}, {"id": "yogurt", "g": 60}, {"id": "lemon", "g": 10}, {"id": "oil", "g": 7}, {"id": "rice", "g": 75}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 80}], "how": "تبّل الدجاج بالزبادي والليمون وبهارات التكا ساعة، واشوه في الفرن أو القلاية الهوائية."}, {"name": "مسقعة باذنجان باللحم مع رز", "items": [{"id": "camel", "g": 150}, {"id": "eggplant", "g": 200}, {"id": "tomato", "g": 150}, {"id": "onion", "g": 40}, {"id": "oil", "g": 10}, {"id": "rice", "g": 55}], "how": "اشوِ الباذنجان بالفرن بعد دهنه. حمّر اللحم مع البصل، أضف الطماطم والباذنجان واتركها تتسبك."}, {"name": "صينية كفتة حاشي بالبطاطس", "items": [{"id": "camel", "g": 170}, {"id": "potato", "g": 250}, {"id": "tomato", "g": 150}, {"id": "onion", "g": 40}, {"id": "oil", "g": 8}], "how": "اخلط اللحم المفروم بالبصل والبهارات واعمله أصابع، ورتّبه مع شرائح البطاطس والطماطم في صينية، وادخلها الفرن."}, {"name": "دجاج بالليمون مع بطاطس مهروسة وبروكلي", "items": [{"id": "chicken", "g": 180}, {"id": "lemon", "g": 15}, {"id": "oil", "g": 8}, {"id": "potato", "g": 300}, {"id": "butter", "g": 5}, {"id": "broccoli", "g": 100}], "how": "اشوِ الدجاج متبّلاً بالليمون والثوم. اسلق البطاطس واهرسها بالزبدة، والبروكلي على البخار."}, {"name": "رز بالخضار مع دجاج مشوي", "items": [{"id": "chicken", "g": 170}, {"id": "rice", "g": 75}, {"id": "carrot", "g": 60}, {"id": "pepper", "g": 60}, {"id": "onion", "g": 40}, {"id": "oil", "g": 8}], "how": "قلّب الخضار بالزيت، أضف الرز والماء والبهارات. والدجاج مشوي على جنب."}, {"name": "شاورما حاشي في صحن مع رز", "items": [{"id": "camel", "g": 170}, {"id": "rice", "g": 65}, {"id": "yogurt", "g": 60}, {"id": "tomato", "g": 80}, {"id": "cucumber", "g": 80}, {"id": "onion", "g": 30}, {"id": "oil", "g": 7}], "how": "قطّع اللحم شرائح رفيعة وتبّله ببهارات الشاورما، واطبخه على نار عالية مع البصل. صوص الزبادي بالثوم على الوجه."}, {"name": "كفتة دجاج مع خبز وسلطة", "items": [{"id": "chicken", "g": 180}, {"id": "onion", "g": 30}, {"id": "crumbs", "g": 15}, {"id": "oil", "g": 7}, {"id": "bread", "g": 80}, {"id": "lettuce", "g": 50}, {"id": "tomato", "g": 80}, {"id": "cucumber", "g": 80}], "how": "افرم الدجاج مع البصل والبقسماط والبهارات، واعمله أصابع واشوها."}], "عشاء": [{"name": "لحم مشوي مع بطاطس وسلطة", "items": [{"id": "beef", "g": 170}, {"id": "potato", "g": 300}, {"id": "oil", "g": 10}, {"id": "lettuce", "g": 80}, {"id": "tomato", "g": 100}], "how": "اشوِ اللحم متبّلاً، والبطاطس مكعبات بالفرن مع الزيت. تُقدّم مع سلطة."}, {"name": "دجاج بالفرن مع خضار مشوية", "items": [{"id": "chicken", "g": 170}, {"id": "cauli", "g": 150}, {"id": "broccoli", "g": 150}, {"id": "oil", "g": 10}, {"id": "breadw", "g": 70}], "how": "ادهن الدجاج والخضار بالزيت والبهارات، واخبزها ٢٥ دقيقة على ٢٢٠°."}, {"name": "صحن رز وتونة", "items": [{"id": "tuna", "g": 140}, {"id": "rice", "g": 70}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}, {"id": "lettuce", "g": 30}, {"id": "lemon", "g": 15}, {"id": "oil", "g": 5}], "how": "رز مطبوخ عليه التونة، مع خضار وليمون وزيت زيتون."}, {"name": "شوربة دجاج بالخضار", "items": [{"id": "chicken", "g": 170}, {"id": "potato", "g": 150}, {"id": "carrot", "g": 80}, {"id": "zucchini", "g": 100}, {"id": "onion", "g": 40}, {"id": "oil", "g": 5}, {"id": "toast", "g": 75}], "how": "اسلق الدجاج مع البصل والبهارات، ثم أضف الخضار مكعبات حتى تنضج."}, {"name": "كفتة بالطماطم", "items": [{"id": "beef", "g": 170}, {"id": "onion", "g": 40}, {"id": "tomato", "g": 150}, {"id": "paste", "g": 15}, {"id": "oil", "g": 8}, {"id": "bread", "g": 70}], "how": "اعمل الكفتة أقراصاً واشوها، ثم اتركها في صلصة الطماطم ١٠ دقائق."}, {"name": "سلطة تونة بالحمص", "items": [{"id": "tuna", "g": 120}, {"id": "chickpea", "g": 120}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}, {"id": "onion", "g": 20}, {"id": "lemon", "g": 15}, {"id": "oil", "g": 7}], "how": "اخلط كل المكونات مع الليمون وزيت الزيتون والكمون."}, {"name": "سلطة دجاج مشوي بالبطاطس", "items": [{"id": "chicken", "g": 170}, {"id": "potato", "g": 250}, {"id": "lettuce", "g": 80}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}, {"id": "oil", "g": 10}, {"id": "walnut", "g": 10}], "how": "دجاج مشوي وبطاطس مسلوقة فوق الخضار، بتتبيلة ليمون وزيت زيتون."}, {"name": "روبيان مشوي مع رز وسلطة", "items": [{"id": "shrimp", "g": 220}, {"id": "rice", "g": 65}, {"id": "lettuce", "g": 60}, {"id": "tomato", "g": 100}, {"id": "lemon", "g": 15}, {"id": "oil", "g": 10}], "how": "تبّل الروبيان بالثوم والبابريكا واشوه دقيقتين لكل جهة. يُقدّم مع الرز والسلطة."}, {"name": "سمك بالفرن مع بطاطس", "items": [{"id": "fish", "g": 220}, {"id": "potato", "g": 300}, {"id": "tomato", "g": 100}, {"id": "oil", "g": 10}, {"id": "lemon", "g": 15}], "how": "رتّب البطاطس شرائح والسمك والطماطم في صينية، وتبّلها بالليمون والزيت، واخبزها ٢٥ دقيقة."}, {"name": "شوربة عدس مع دجاج مشوي", "items": [{"id": "lentils", "g": 50}, {"id": "chicken", "g": 130}, {"id": "onion", "g": 40}, {"id": "carrot", "g": 50}, {"id": "oil", "g": 7}, {"id": "lemon", "g": 10}], "how": "شوربة عدس بالكمون والليمون، ومعها قطع دجاج مشوي."}, {"name": "لفائف دجاج بالخضار", "items": [{"id": "chicken", "g": 160}, {"id": "breadw", "g": 80}, {"id": "pepper", "g": 80}, {"id": "onion", "g": 40}, {"id": "greek", "g": 50}, {"id": "oil", "g": 5}], "how": "قلّب الدجاج شرائح مع الفلفل والبصل، ولفّه بالخبز مع صوص الزبادي."}, {"name": "باذنجان محشي باللحم", "items": [{"id": "beef", "g": 160}, {"id": "eggplant", "g": 250}, {"id": "tomato", "g": 100}, {"id": "onion", "g": 30}, {"id": "oil", "g": 8}, {"id": "bread", "g": 60}], "how": "اشوِ الباذنجان المفتوح، واحشه باللحم المطبوخ مع البصل والطماطم، وأرجعه للفرن ٢٠ دقيقة."}, {"name": "كبدة بالبصل", "items": [{"id": "liver", "g": 170}, {"id": "onion", "g": 60}, {"id": "pepper", "g": 50}, {"id": "oil", "g": 8}, {"id": "bread", "g": 70}], "how": "اطبخ الكبدة على نار عالية مع البصل والفلفل والبهارات دقائق قليلة."}, {"name": "صحن بيض وتونة خفيف", "items": [{"id": "egg", "g": 150}, {"id": "tuna", "g": 100}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}, {"id": "toast", "g": 50}, {"id": "walnut", "g": 10}], "how": "بيض مسلوق مع تونة وخضار وتوست."}, {"name": "فتة دجاج بالزبادي", "items": [{"id": "chicken", "g": 150}, {"id": "breadw", "g": 60}, {"id": "greek", "g": 150}, {"id": "chickpea", "g": 80}, {"id": "garlic", "g": 5}, {"id": "butter", "g": 5}], "how": "خبز محمّص ثم دجاج مسلوق وحمص، وفوقه زبادي بالثوم ورشّة زبدة."}, {"name": "سلمون مع رز وخضار", "items": [{"id": "salmon", "g": 140}, {"id": "rice", "g": 60}, {"id": "broccoli", "g": 150}, {"id": "carrot", "g": 80}, {"id": "lemon", "g": 10}], "how": "سلمون مشوي بالليمون، مع رز وخضار على البخار."}, {"name": "دجاج بالخضار على الطريقة الآسيوية", "items": [{"id": "chicken", "g": 170}, {"id": "broccoli", "g": 150}, {"id": "pepper", "g": 80}, {"id": "onion", "g": 40}, {"id": "mushroom", "g": 80}, {"id": "oil", "g": 8}, {"id": "rice", "g": 65}], "how": "قلّب الدجاج على نار عالية، ثم أضف الخضار مع الثوم والزنجبيل. يُقدّم مع الرز."}, {"name": "برجر لحم منزلي مع بطاطس بالفرن", "items": [{"id": "beef", "g": 160}, {"id": "bread", "g": 80}, {"id": "lettuce", "g": 30}, {"id": "tomato", "g": 60}, {"id": "onion", "g": 20}, {"id": "potato", "g": 150}, {"id": "oil", "g": 5}], "how": "اعمل قرص لحم واشوه، وضعه في الخبز مع الخضار. البطاطس أصابع بالفرن."}, {"name": "قلابة دجاج", "items": [{"id": "chicken", "g": 170}, {"id": "pepper", "g": 80}, {"id": "onion", "g": 50}, {"id": "tomato", "g": 100}, {"id": "oil", "g": 8}, {"id": "bread", "g": 70}], "how": "قلّب الدجاج مكعبات مع البصل والفلفل والطماطم والبهارات حتى تنضج."}, {"name": "مجدرة مع زبادي يوناني", "items": [{"id": "lentils", "g": 60}, {"id": "rice", "g": 40}, {"id": "onion", "g": 60}, {"id": "oil", "g": 8}, {"id": "greek", "g": 200}, {"id": "cucumber", "g": 100}], "how": "اطبخ العدس والرز معاً بالكمون، وزيّنها بالبصل المحمّر. معها زبادي بالخيار."}, {"name": "حاشي مشوي مع بطاطس مشوية وزبادي", "items": [{"id": "camel", "g": 170}, {"id": "potato", "g": 300}, {"id": "oil", "g": 10}, {"id": "lettuce", "g": 80}, {"id": "tomato", "g": 100}, {"id": "yogurt", "g": 100}], "how": "تبّل شرائح الحاشي بالملح والفلفل والثوم، واشوها على الشواية أو المقلاة. البطاطس مكعبات بالفرن مع الزيت. معها سلطة وزبادي."}, {"name": "دجاج بالفرن مع قرنبيط وبروكلي مشوي", "items": [{"id": "chicken", "g": 170}, {"id": "cauli", "g": 150}, {"id": "broccoli", "g": 150}, {"id": "oil", "g": 10}, {"id": "bread", "g": 80}], "how": "ادهن الدجاج والخضار بالزيت والبهارات، واخبزها على ٢٢٠° لمدة ٢٥ دقيقة. معها خبزة."}, {"name": "شوربة دجاج بالخضار وتوست", "items": [{"id": "chicken", "g": 170}, {"id": "potato", "g": 150}, {"id": "carrot", "g": 80}, {"id": "zucchini", "g": 100}, {"id": "onion", "g": 40}, {"id": "oil", "g": 5}, {"id": "toast", "g": 75}], "how": "اسلق الدجاج مع البصل والبهارات، ثم أضف البطاطس والجزر والكوسا مكعبات حتى تنضج. معها ٣ شرائح توست حبوب."}, {"name": "كفتة حاشي بالطماطم", "items": [{"id": "camel", "g": 170}, {"id": "onion", "g": 40}, {"id": "tomato", "g": 150}, {"id": "paste", "g": 15}, {"id": "oil", "g": 8}, {"id": "bread", "g": 80}, {"id": "cucumber", "g": 100}], "how": "افرم اللحم مع البصل والبقدونس والبهارات، واعمله أقراصاً واشوه بالفرن. ضعه في صلصة الطماطم ١٠ دقائق. يؤكل بالخبز والخيار."}, {"name": "ساندويتش دجاج بتوست الحبوب مع زبادي وكاجو", "items": [{"id": "chicken", "g": 150}, {"id": "toast", "g": 75}, {"id": "yogurt", "g": 150}, {"id": "lettuce", "g": 40}, {"id": "tomato", "g": 60}, {"id": "cashew", "g": 15}], "how": "دجاج مشوي شرائح في ٣ شرائح توست حبوب مع الخس والطماطم. معه زبادي وحفنة كاجو صغيرة."}, {"name": "دجاج بالكاري والزبادي مع رز", "items": [{"id": "chicken", "g": 170}, {"id": "yogurt", "g": 100}, {"id": "onion", "g": 50}, {"id": "tomato", "g": 100}, {"id": "oil", "g": 8}, {"id": "rice", "g": 60}], "how": "حمّر البصل بالزيت، وأضف الدجاج وبهارات الكاري والطماطم. اخفض النار وأضف الزبادي في الآخر وقلّب حتى يتسبك. يؤكل مع الرز."}, {"name": "باذنجان محشي باللحم بالفرن", "items": [{"id": "camel", "g": 160}, {"id": "eggplant", "g": 250}, {"id": "tomato", "g": 100}, {"id": "onion", "g": 30}, {"id": "oil", "g": 8}, {"id": "bread", "g": 70}], "how": "افتح الباذنجان طولياً وادهنه بالزيت واشوه ١٥ دقيقة. احشه باللحم المفروم المطبوخ مع البصل والطماطم، وأرجعه للفرن ٢٠ دقيقة. معه خبز."}, {"name": "سلطة دجاج دافئة بالبطاطس", "items": [{"id": "chicken", "g": 170}, {"id": "potato", "g": 250}, {"id": "lettuce", "g": 80}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}, {"id": "oil", "g": 10}, {"id": "lemon", "g": 15}, {"id": "walnut", "g": 10}], "how": "دجاج مشوي وبطاطس مسلوقة مكعبات، فوق خس وخيار وطماطم. تتبّل بالليمون وزيت الزيتون، ويُرش عليها عين جمل."}, {"name": "صحن بيض وتونة خفيف (لآخر الليل)", "items": [{"id": "egg", "g": 150}, {"id": "tuna", "g": 100}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}, {"id": "toast", "g": 50}, {"id": "walnut", "g": 10}], "how": "٣ بيضات مسلوقة مع التونة والخضار وشريحتي توست. مناسب لوجبة الساعة ١١ في أسبوع المساء."}, {"name": "تونة مع خضار مشوية وخبز بروتين", "items": [{"id": "tuna_oil", "g": 100}, {"id": "zucchini", "g": 120}, {"id": "pepper", "g": 80}, {"id": "eggplant", "g": 100}, {"id": "oil", "g": 5}, {"id": "bread_p", "g": 60}], "how": "اشوِ الخضار بالفرن بملعقة زيت، وقدّمها مع التونة وخبز البروتين."}, {"name": "دجاج مشوي مع كوسا وجزر سوتيه", "items": [{"id": "chicken", "g": 170}, {"id": "zucchini", "g": 150}, {"id": "carrot", "g": 80}, {"id": "oil", "g": 8}, {"id": "bread", "g": 60}], "how": "اشوِ الدجاج، وقلّب الكوسا والجزر بالزيت والملح والفلفل."}, {"name": "شوربة حاشي بالخضار", "items": [{"id": "camel", "g": 160}, {"id": "potato", "g": 150}, {"id": "carrot", "g": 80}, {"id": "zucchini", "g": 100}, {"id": "onion", "g": 40}, {"id": "tomato", "g": 100}, {"id": "oil", "g": 5}, {"id": "bread", "g": 50}], "how": "اسلق اللحم مع البصل والبهارات حتى يطرى، ثم أضف الخضار والطماطم حتى تنضج."}, {"name": "برجر حاشي منزلي مع بطاطس بالفرن", "items": [{"id": "camel", "g": 150}, {"id": "onion", "g": 30}, {"id": "toast_w", "g": 50}, {"id": "lettuce", "g": 30}, {"id": "tomato", "g": 60}, {"id": "potato", "g": 150}, {"id": "oil", "g": 7}], "how": "اعمل اللحم المفروم قرص مع البصل والبهارات واشوه. قدّمه بين شريحتين توست مع خس وطماطم، والبطاطس أصابع بالفرن."}, {"name": "بطاطس بالبيض", "items": [{"id": "egg", "g": 150}, {"id": "potato", "g": 200}, {"id": "onion", "g": 40}, {"id": "oil", "g": 7}, {"id": "cucumber", "g": 100}], "how": "قلّب البطاطس مكعبات مع البصل بالزيت حتى تنضج، ثم اكسر ٣ بيضات عليها وقلّبها."}, {"name": "فاهيتا دجاج", "items": [{"id": "chicken", "g": 170}, {"id": "pepper", "g": 120}, {"id": "onion", "g": 60}, {"id": "oil", "g": 8}, {"id": "bread", "g": 80}, {"id": "yogurt", "g": 50}], "how": "قطّع الدجاج والفلفل والبصل شرائح، وقلّبها على نار عالية بالزيت وبهارات الفاهيتا. قدّمها في الخبز مع زبادي."}, {"name": "سلطة تونة بالبيض والبطاطس", "items": [{"id": "tuna", "g": 100}, {"id": "egg", "g": 100}, {"id": "lettuce", "g": 80}, {"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}, {"id": "potato", "g": 150}, {"id": "oil", "g": 7}, {"id": "lemon", "g": 15}], "how": "بطاطس مسلوقة مكعبات مع التونة والبيض المسلوق والخضار، والصوص زيت وليمون."}, {"name": "دجاج بالزبادي والأعشاب مع بروكلي", "items": [{"id": "chicken", "g": 170}, {"id": "yogurt", "g": 80}, {"id": "broccoli", "g": 200}, {"id": "oil", "g": 5}, {"id": "rice", "g": 50}], "how": "تبّل الدجاج بالزبادي والثوم والأعشاب، واشوه. البروكلي على البخار مع قليل رز."}, {"name": "حاشي سوتيه بالخضار مع رز", "items": [{"id": "camel", "g": 160}, {"id": "broccoli", "g": 120}, {"id": "pepper", "g": 80}, {"id": "carrot", "g": 60}, {"id": "onion", "g": 40}, {"id": "oil", "g": 8}, {"id": "rice", "g": 50}], "how": "قطّع اللحم شرائح رفيعة وقلّبه على نار عالية، ثم أضف الخضار دقائق حتى تبقى مقرمشة."}, {"name": "قرنبيط بالفرن مع دجاج وزبادي بالخيار", "items": [{"id": "chicken", "g": 160}, {"id": "cauli", "g": 250}, {"id": "oil", "g": 8}, {"id": "yogurt", "g": 100}, {"id": "cucumber", "g": 60}, {"id": "bread", "g": 50}], "how": "ادهن القرنبيط والدجاج بالزيت والبهارات واشوها. اخلط الزبادي بالخيار المبشور والنعناع."}], "سناك": [{"name": "زبادي يوناني بالفراولة", "items": [{"id": "greek", "g": 170}, {"id": "straw", "g": 100}], "how": ""}, {"name": "تمر ولوز", "items": [{"id": "dates", "g": 30}, {"id": "almond", "g": 15}], "how": ""}, {"name": "بيضتين مسلوقة", "items": [{"id": "egg", "g": 100}], "how": ""}, {"name": "تفاحة بزبدة الفول السوداني", "items": [{"id": "apple", "g": 180}, {"id": "pb", "g": 15}], "how": ""}, {"name": "موزة ولبن", "items": [{"id": "banana", "g": 120}, {"id": "laban", "g": 250}], "how": ""}, {"name": "حمص مع خيار وجزر", "items": [{"id": "hummus", "g": 60}, {"id": "cucumber", "g": 100}, {"id": "carrot", "g": 80}], "how": ""}, {"name": "جبن قريش بالمانجو", "items": [{"id": "cottage", "g": 150}, {"id": "mango", "g": 100}], "how": ""}, {"name": "تونة على توست", "items": [{"id": "tuna", "g": 60}, {"id": "toast", "g": 30}], "how": ""}, {"name": "مكسرات مشكّلة", "items": [{"id": "almond", "g": 10}, {"id": "walnut", "g": 10}, {"id": "cashew", "g": 10}], "how": ""}, {"name": "شوفان بالحليب", "items": [{"id": "oats", "g": 30}, {"id": "milk", "g": 200}], "how": ""}, {"name": "برتقالة ولوز", "items": [{"id": "orange", "g": 150}, {"id": "almond", "g": 15}], "how": ""}, {"name": "بطيخ وجبن فيتا", "items": [{"id": "melon", "g": 300}, {"id": "feta", "g": 30}], "how": ""}, {"name": "توست بالأفوكادو", "items": [{"id": "avocado", "g": 50}, {"id": "toast", "g": 30}], "how": ""}, {"name": "زبادي بالعسل والجوز", "items": [{"id": "yogurt", "g": 170}, {"id": "honey", "g": 10}, {"id": "walnut", "g": 10}], "how": ""}, {"name": "حليب وتمرتين", "items": [{"id": "milk", "g": 250}, {"id": "dates", "g": 20}], "how": ""}, {"name": "لفافة دجاج صغيرة", "items": [{"id": "chicken", "g": 60}, {"id": "breadw", "g": 30}, {"id": "lettuce", "g": 20}], "how": ""}, {"name": "فول صغير", "items": [{"id": "fava", "g": 120}, {"id": "oil", "g": 3}, {"id": "lemon", "g": 5}], "how": ""}, {"name": "تمر بالطحينة", "items": [{"id": "dates", "g": 30}, {"id": "tahini", "g": 10}], "how": ""}, {"name": "روبيان مسلوق بالليمون", "items": [{"id": "shrimp", "g": 100}, {"id": "lemon", "g": 10}], "how": ""}, {"name": "خيار وطماطم وبيضة وفيتا", "items": [{"id": "cucumber", "g": 100}, {"id": "tomato", "g": 100}, {"id": "egg", "g": 50}, {"id": "feta", "g": 20}], "how": ""}, {"name": "زبادي + تمرتين", "items": [{"id": "yogurt", "g": 170}, {"id": "dates", "g": 20}], "how": ""}, {"name": "لبن", "items": [{"id": "laban", "g": 250}], "how": ""}, {"name": "كاجو", "items": [{"id": "cashew", "g": 25}], "how": ""}, {"name": "عين جمل + تفاحة", "items": [{"id": "walnut", "g": 20}, {"id": "apple", "g": 180}], "how": ""}, {"name": "موزة + عين جمل", "items": [{"id": "banana", "g": 120}, {"id": "walnut", "g": 10}], "how": ""}, {"name": "ساندويتش تونة صغير", "items": [{"id": "tuna", "g": 60}, {"id": "toast_w", "g": 30}], "how": ""}, {"name": "برتقالة + كاجو", "items": [{"id": "orange", "g": 150}, {"id": "cashew", "g": 15}], "how": ""}, {"name": "زبادي + موزة", "items": [{"id": "yogurt", "g": 170}, {"id": "banana", "g": 120}], "how": ""}, {"name": "خيار وجزر + بيضة + شريحة توست", "items": [{"id": "cucumber", "g": 100}, {"id": "carrot", "g": 80}, {"id": "egg", "g": 50}, {"id": "toast", "g": 25}], "how": ""}, {"name": "تمرتين + لبن", "items": [{"id": "dates", "g": 20}, {"id": "laban", "g": 200}], "how": ""}, {"name": "بيضة + تفاحة", "items": [{"id": "egg", "g": 50}, {"id": "apple", "g": 180}], "how": ""}, {"name": "تونة بالليمون مع خيار", "items": [{"id": "tuna", "g": 60}, {"id": "cucumber", "g": 100}, {"id": "lemon", "g": 5}], "how": ""}, {"name": "زبادي بعين الجمل", "items": [{"id": "yogurt", "g": 170}, {"id": "walnut", "g": 10}], "how": ""}, {"name": "خبز بروتين + بيضة", "items": [{"id": "bread_p", "g": 30}, {"id": "egg", "g": 50}], "how": ""}, {"name": "كاجو + تمرة", "items": [{"id": "cashew", "g": 15}, {"id": "dates", "g": 10}], "how": ""}, {"name": "قطع دجاج مشوي مع خيار", "items": [{"id": "chicken", "g": 80}, {"id": "cucumber", "g": 80}], "how": ""}, {"name": "زبادي + برتقالة", "items": [{"id": "yogurt", "g": 170}, {"id": "orange", "g": 150}], "how": ""}, {"name": "خيار وجزر مع زبادي", "items": [{"id": "yogurt", "g": 120}, {"id": "cucumber", "g": 100}, {"id": "carrot", "g": 80}], "how": ""}, {"name": "بيضتين + طماطم", "items": [{"id": "egg", "g": 100}, {"id": "tomato", "g": 100}], "how": ""}]}};
 // Weekly weight tracker shared by both apps.
@@ -361,7 +543,7 @@ function makeTracker(opts){
   const {store, fmt1, el} = opts;
   const K = opts.key;
   let weights = store.get(K + "_w", []);
-  const save = () => store.set(K + "_w", weights);
+  const save = () => { store.set(K + "_w", weights); if(opts.onChange) opts.onChange(); };
   const dayNum = d => Math.floor(Date.parse(d + "T12:00:00") / 864e5);
   const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
   function weeks(){
@@ -576,10 +758,16 @@ const WK_SRC = [
 ];
 // Exercise record with this day's set count applied.
 const wkEx = s => { const [id, n] = s.split(":"), e = WK_EX[id].slice(); if(n) e[1] = +n; return e; };
+// Which session falls on a date for a saved plan {days, start}. Returns a WK_DAYS key or null (rest).
+function wkSessionOn(S, date){
+  const plan = WK_PLANS[S.days] || WK_PLANS[4], i = (date.getDay() - S.start + 7) % 7;
+  return plan.pat[i] ? plan.days[plan.pat.slice(0, i).reduce((a, b) => a + b, 0)] : null;
+}
 function makeWorkout(opts){
   const {el, store, fmt} = opts, K = opts.key;
   let S = Object.assign({days:4, start:0, open:{}}, store.get(K, {}));
-  const save = () => store.set(K, {days:S.days, start:S.start});
+  const save = () => { store.set(K, {days:S.days, start:S.start}); if(opts.onChange) opts.onChange(); };
+  const isoOf = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
   const ar = n => (+n).toLocaleString("ar-SA");
   const ref = i => `<a class="ref" href="#wk-src-${i}" data-wkref="${i}">[${ar(i)}]</a>`;
   const exLine = (id, k) => { const e = wkEx(id);
@@ -597,7 +785,9 @@ function makeWorkout(opts){
   }
   function render(){
     const plan = WK_PLANS[S.days]; let di = 0;
-    const week = plan.pat.map((p, i) => ({wd:WK_WD[(S.start + i) % 7], d: p ? plan.days[di++] : null}));
+    const now = new Date(), back = (now.getDay() - S.start + 7) % 7;
+    const week = plan.pat.map((p, i) => { const dt = new Date(now); dt.setDate(now.getDate() - back + i);
+      return {wd:WK_WD[(S.start + i) % 7], d: p ? plan.days[di++] : null, today: i === back, done: opts.isDone ? opts.isDone(isoOf(dt)) : false}; });
     const vol = volume(plan), mins = plan.days.map(dayMin), avgMin = Math.round(mins.reduce((a, b) => a + b, 0) / mins.length);
     el.innerHTML = `
     <section class="panel">
@@ -612,8 +802,8 @@ function makeWorkout(opts){
     </section>
     <section class="panel">
       <h2>الجدول الأسبوعي</h2>
-      <div class="wk-week">${week.map(w => `<div class="wk-day${w.d ? " on" : ""}"><span>${w.wd}</span><b>${w.d ? WK_DAYS[w.d].n : "راحة"}</b>${w.d ? `<small>≈ ${ar(dayMin(w.d))} دقيقة</small>` : `<small>مشي خفيف وتمدد</small>`}</div>`).join("")}</div>
-      ${opts.onUse ? `<button type="button" class="ghost" id="wkUse" style="margin-top:12px">⚡ احسب هذا البرنامج في سعراتي (${ar(S.days)} أيام × ${ar(avgMin)} دقيقة)</button><p class="note" id="wkUsed" hidden></p>` : ""}
+      <div class="wk-week">${week.map(w => `<div class="wk-day${w.d ? " on" : ""}${w.today ? " today" : ""}${w.done ? " done" : ""}"><span>${w.wd}${w.done ? ' <i aria-label="مكتملة">✓</i>' : ""}</span><b>${w.d ? WK_DAYS[w.d].n : "راحة"}</b>${w.d ? `<small>≈ ${ar(dayMin(w.d))} دقيقة</small>` : `<small>مشي خفيف وتمدد</small>`}</div>`).join("")}</div>
+      ${opts.onUse ? `<button type="button" class="ghost" id="wkUse" style="margin-top:12px">احسب هذا البرنامج في سعراتي (${ar(S.days)} أيام × ${ar(avgMin)} دقيقة)</button><p class="note" id="wkUsed" hidden></p>` : ""}
     </section>
     ${plan.days.map(d => `<section class="panel wk-session">
       <h2>${WK_DAYS[d].n} <span class="wk-tag">${WK_DAYS[d].tag}</span></h2>
@@ -641,7 +831,7 @@ function makeWorkout(opts){
         <p><b>٩. أسبوع تخفيف:</b> كل ٦–٨ أسابيع، أو إذا الأداء نزل أسبوعين ورا بعض، نقّص المجموعات للنص لمدة أسبوع. <span class="lvl">اختيار عملي</span></p>
         <p><b>١٠. تقنيات متقدمة (اختيارية):</b> Rest-Pause أو دروب سِت على آخر مجموعة من تمرين عزل يوفّر وقت، لكنه ما يتفوق على المجموعات العادية في البناء ${ref(7)}${ref(8)}.</p>
       </div>
-      <p class="note">⚠️ إذا عندك مرض قلب أو ضغط غير منتظم أو إصابة، أو تحس بألم في الصدر أو دوخة أثناء التمرين، وقّف وراجع الطبيب قبل ما تكمّل. الألم الحاد في المفصل يعني بدّل التمرين بأحد البدائل.</p>
+      <p class="note wk-warn">إذا عندك مرض قلب أو ضغط غير منتظم أو إصابة، أو تحس بألم في الصدر أو دوخة أثناء التمرين، وقّف وراجع الطبيب قبل ما تكمّل. الألم الحاد في المفصل يعني بدّل التمرين بأحد البدائل.</p>
     </section>
     <section class="panel">
       <h2>مصادر البرنامج</h2>
@@ -656,7 +846,7 @@ function makeWorkout(opts){
       const n = el.querySelector("#wkUsed"); n.hidden = false; n.textContent = opts.usedMsg || "تم. حدّثنا تمرين الحديد في الحاسبة بأيامك ومدة حصتك، والسعرات انحسبت من جديد."; }
   });
   el.addEventListener("change", e => { if(e.target.id === "wkStart"){ S.start = +e.target.value; save(); render(); } });
-  return {render};
+  return {render, state: () => ({days:S.days, start:S.start})};
 }
 
 const SOURCES = [
@@ -728,6 +918,8 @@ function plan(){
   return {bmr,pal,base,ex,days,dayEx,tdee,restNeed,rest,train,avg,dk,kcal:cur.kcal,prot,fat:cur.fat,carb:cur.carb,rateTxt,notes:[...notes],meal,bmi,w};
 }
 
+// Training-day / rest-day switch, shared by the dashboard, result and meals.
+const dayPick=r=>`<div class="daypick" role="group" aria-label="نوع اليوم"><button type="button" data-day="train" aria-pressed="${r.dk==="train"}">يوم تمرين <b class="num">${fmt(r.train.kcal)}</b></button><button type="button" data-day="rest" aria-pressed="${r.dk==="rest"}">يوم راحة <b class="num">${fmt(r.rest.kcal)}</b></button></div>`;
 function renderGoalOpts(){
   let h="";
   if(P.goal==="cut") h=`<span class="lbl">حجم العجز ${R("src-aha")}</span><div class="seg" role="group" aria-label="حجم العجز"><button type="button" data-def="500" aria-pressed="${P.def===500}">٥٠٠ سعرة (معتدل)</button><button type="button" data-def="750" aria-pressed="${P.def===750}">٧٥٠ سعرة (أسرع)</button></div><p class="note">كلما كنت أنحف، اختر الأبطأ: خطر خسارة العضل يزيد مع قلة الدهون ${R("src-helms")}.</p>`;
@@ -743,22 +935,22 @@ function renderResult(){
   if(r.stop){el.innerHTML=`<div class="alert stop">${r.stop}</div>`;return}
   if(r.empty){el.innerHTML=`<p class="empty">أدخل عمرك وطولك ووزنك لتظهر لك النتيجة.</p>`;return}
   const kc=r.prot*4+r.carb*4+r.fat*9, pp=r.prot*4/kc*100, cp=r.carb*4/kc*100, fp=100-pp-cp;
-  const G={cut:"🔥 تنشيف",bulk:"💪 تضخيم",recomp:"⚖️ ريكومب"}[P.goal];
+  const G={cut:"تنشيف",bulk:"تضخيم",recomp:"ريكومب"}[P.goal];
   const pct=x=>fmt(x)+"٪";
-  el.innerHTML=`<div class="hero">
+  el.innerHTML=`<p class="eyebrow">النتيجة</p><div class="res">
      <div class="tags"><span class="tag on">${G}</span><span class="tag">${fmt(P.meals)} وجبات${P.snack?" + سناك":""}</span>${offset?`<span class="tag">تعديل ${offset>0?"+":"−"}${fmt(Math.abs(offset))}</span>`:""}</div>
-     ${r.train?`<div class="dayseg" role="group" aria-label="نوع اليوم"><button type="button" data-day="train" aria-pressed="${r.dk==="train"}">💪 يوم تمرين<b class="num">${fmt(r.train.kcal)}</b></button><button type="button" data-day="rest" aria-pressed="${r.dk==="rest"}">😴 يوم راحة<b class="num">${fmt(r.rest.kcal)}</b></button></div>`:""}
-     <div class="hero-k"><b class="num">${fmt(r.kcal)}</b><span>سعرة ${r.train?(r.dk==="train"?"في يوم التمرين":"في يوم الراحة"):"يومياً"}</span></div>
-     ${r.train?`<p class="hero-avg">متوسط الأسبوع (${fmt(r.days)} أيام تمرين): <b class="num">${fmt(r.avg)}</b> سعرة يومياً</p>`:""}
-     <div class="split" role="img" aria-label="توزيع السعرات: بروتين ${pct(pp)}، كربوهيدرات ${pct(cp)}، دهون ${pct(fp)}"><i style="--w:${pp}%;background:var(--hp)"></i><i style="--w:${cp}%;background:var(--hc)"></i><i style="--w:${fp}%;background:var(--hf)"></i></div>
-     <div class="legend"><span><i class="dot" style="background:var(--hp)"></i>بروتين ${pct(pp)}</span><span><i class="dot" style="background:var(--hc)"></i>كارب ${pct(cp)}</span><span><i class="dot" style="background:var(--hf)"></i>دهون ${pct(fp)}</span></div>
+     ${r.train?dayPick(r):""}
+     <div class="res-k"><b class="num">${fmt(r.kcal)}</b><span>سعرة ${r.train?(r.dk==="train"?"في يوم التمرين":"في يوم الراحة"):"يومياً"}</span></div>
+     ${r.train?`<p class="res-avg">متوسط الأسبوع (${fmt(r.days)} أيام تمرين): <b class="num">${fmt(r.avg)}</b> سعرة يومياً</p>`:""}
+     <div class="split" role="img" aria-label="توزيع السعرات: بروتين ${pct(pp)}، كربوهيدرات ${pct(cp)}، دهون ${pct(fp)}"><i style="--w:${pp}%;background:var(--mp)"></i><i style="--w:${cp}%;background:var(--mc)"></i><i style="--w:${fp}%;background:var(--mf)"></i></div>
+     <div class="legend"><span><i class="sw" style="background:var(--mp)"></i>بروتين ${pct(pp)}</span><span><i class="sw" style="background:var(--mc)"></i>كارب ${pct(cp)}</span><span><i class="sw" style="background:var(--mf)"></i>دهون ${pct(fp)}</span></div>
    </div>
    <div class="macros">
      <div class="macro"><b class="mp num">${fmt(r.prot)}</b><small>جم بروتين ${R("src-morton")}${R("src-nunes")}</small><small class="num">${fmt1(r.prot/r.w)} جم/كجم</small></div>
      <div class="macro"><b class="mc num">${fmt(r.carb)}</b><small>جم كارب</small><small class="num">${fmt1(r.carb/r.w)} جم/كجم</small></div>
      <div class="macro"><b class="mf num">${fmt(r.fat)}</b><small>جم دهون ${P.goal==="bulk"?R("src-iraki"):R("src-helms")}</small><small class="num">${fmt1(r.fat/r.w)} جم/كجم</small></div>
    </div>
-   <h2 style="margin-top:18px">كيف انحسبت</h2>
+   <h2 style="margin-top:22px">كيف انحسبت</h2>
    <div class="kv">
      <span>الحرق الأساسي (Mifflin-St Jeor) ${R("src-frank")}</span><span class="num">${fmt(r.bmr)}</span>
      <span>× حركتك اليومية بدون تمرين ${R("src-fao")}</span><span class="num">${r.base.toLocaleString("ar-SA",{minimumFractionDigits:2})}</span>
@@ -772,7 +964,7 @@ function renderResult(){
    <p class="note"><b>الهدف الأسبوعي:</b> ${r.rateTxt}</p>
    ${r.train?`<p class="note">الفرق بين اليومين هو حرق التمرين بس. ${P.goal==="cut"?"العجز نفسه في اليومين":P.goal==="bulk"?"الفائض نفس النسبة في اليومين":"اليومين على سعرات الثبات"}، والبروتين ثابت، والزيادة في يوم التمرين تروح للكارب${P.goal==="bulk"?"":" والدهون (٢٥٪)"}.</p>`:""}
    ${r.notes.map(n=>`<div class="alert warn" style="margin-top:10px">${n}</div>`).join("")}
-   <p class="note">هذه نقطة بداية. المعادلات غالباً ضمن ١٠٪ من الحقيقة، وقد تخطئ أكثر عند بعض الناس ${R("src-frank")}. سجّل وزنك في «المتابعة»، وهي تقول لك متى تعدّل.</p>`;
+   <p class="note">هذه نقطة بداية. المعادلات غالباً ضمن ١٠٪ من الحقيقة، وقد تخطئ أكثر عند بعض الناس ${R("src-frank")}. سجّل وزنك في «التقدّم»، وهو يقول لك متى تعدّل.</p>`;
 }
 
 function syncInputs(){
@@ -783,10 +975,10 @@ function syncInputs(){
   $("snOn").setAttribute("aria-pressed",P.snack);$("snOff").setAttribute("aria-pressed",!P.snack);
   ["preg","kid","ins","ed"].forEach(k=>$("s_"+k).checked=!!P.screen[k]);
 }
-function update(){saveP();syncInputs();renderGoalOpts();renderResult();renderRecipes();tracker.render();if(typeof actUI!=="undefined")actUI.render()}
+function update(){saveP();syncInputs();renderGoalOpts();renderResult();renderRecipes();tracker.render();if(typeof actUI!=="undefined")actUI.render();renderHome();renderAnalytics()}
 
 $("sexM").onclick=()=>{P.sex="m";update()};$("sexF").onclick=()=>{P.sex="f";update()};
-["age","height","weight"].forEach(k=>$(k).addEventListener("input",()=>{P[k]=toNum($(k).value);saveP();renderResult();renderRecipes();actUI.render()}));
+["age","height","weight"].forEach(k=>$(k).addEventListener("input",()=>{P[k]=toNum($(k).value);saveP();renderResult();renderRecipes();actUI.render();renderHome()}));
 $("pal").onchange=()=>{P.pal=$("pal").value;update()};$("prot").onchange=()=>{P.prot=$("prot").value;update()};
 $("gCut").onclick=()=>{P.goal="cut";update()};$("gRecomp").onclick=()=>{P.goal="recomp";update()};$("gBulk").onclick=()=>{P.goal="bulk";update()};
 document.querySelectorAll("[data-meals]").forEach(b=>b.onclick=()=>{P.meals=+b.dataset.meals;update()});
@@ -805,44 +997,53 @@ function scaleRecipe(r,cat,T){
   if(acc.P.k>0&&acc.C.k>0&&Math.abs(det)>1e-6){a=(Pt*acc.C.k-acc.C.p*Kt)/det;b=(acc.P.p*Kt-Pt*acc.P.k)/det}else{const t=acc.P.k+acc.C.k;a=b=t>0?Kt/t:1}
   const cl=x=>Math.min(3.5,Math.max(0.3,x));a=cl(a);b=acc.C.k>0?cl((Kt-a*acc.P.k)/acc.C.k):1;
   return r.items.map(i=>{const c=cls(i.id);let g=i.g*(c==="P"?a:c==="C"?b:1);g=i.id==="egg"?Math.max(50,Math.round(g/50)*50):Math.max(5,Math.round(g/5)*5);return{id:i.id,g}})}
-const cats=Object.keys(DATA.recipes);let rcat=cats[0];const cookN={};
+const cats=Object.keys(DATA.recipes);let rcat=cats[0];const cookN={};let justAdded=null;
 const unitTxt=(id,g)=>{const f=FOOD[id];if(!f.unit_g)return"";const n=g/f.unit_g;return Math.abs(n*2-Math.round(n*2))<0.01?` (${fmt1(n)} ${f.unit})`:""};
 function renderRecipes(){
   const r=plan(),T=r.meal||null;
   const mw=n=>n===2?"وجبتين":fmt(n)+" وجبات";
   $("mealInfo").innerHTML=T?`<h2>حصتك اليوم</h2>
-    ${r.train?`<div class="seg segGrid" style="grid-template-columns:1fr 1fr;margin-bottom:12px" role="group" aria-label="نوع اليوم"><button type="button" data-day="train" aria-pressed="${r.dk==="train"}">💪 يوم تمرين</button><button type="button" data-day="rest" aria-pressed="${r.dk==="rest"}">😴 يوم راحة</button></div>`:""}
-    <div class="macros" style="grid-template-columns:repeat(4,1fr);margin-top:0">
-      <div class="macro"><b class="num">${fmt(r.kcal)}</b><small>سعرة</small></div>
-      <div class="macro"><b class="mp num">${fmt(r.prot)}</b><small>جم بروتين</small></div>
-      <div class="macro"><b class="mc num">${fmt(r.carb)}</b><small>جم كارب</small></div>
-      <div class="macro"><b class="mf num">${fmt(r.fat)}</b><small>جم دهون</small></div>
+    ${r.train?`<div style="margin-bottom:14px">${dayPick(r)}</div>`:""}
+    <div class="mealtarget">
+      <div><b class="num">${fmt(r.kcal)}</b><small>سعرة</small></div>
+      <div><b class="mp num">${fmt(r.prot)}</b><small>جم بروتين</small></div>
+      <div><b class="mc num">${fmt(r.carb)}</b><small>جم كارب</small></div>
+      <div><b class="mf num">${fmt(r.fat)}</b><small>جم دهون</small></div>
     </div>
-    <p class="lbl" style="margin:14px 0 6px">قسّمها على كم وجبة؟</p>
+    <p class="lbl" style="margin:0 0 8px">قسّمها على كم وجبة؟</p>
     <div class="row" style="gap:8px">
       <div class="seg segGrid" role="group" aria-label="عدد الوجبات">${[2,3,4,5].map(n=>`<button type="button" data-dm="${n}" aria-pressed="${n===P.meals}">${mw(n)}</button>`).join("")}</div>
-      <div class="seg" role="group" aria-label="سناك"><button type="button" data-ds="1" aria-pressed="${P.snack}">مع سناك</button><button type="button" data-ds="0" aria-pressed="${!P.snack}">بدون</button></div>
+      <div class="seg" role="group" aria-label="سناك" style="margin-top:8px"><button type="button" data-ds="1" aria-pressed="${P.snack}">مع سناك</button><button type="button" data-ds="0" aria-pressed="${!P.snack}">بدون</button></div>
     </div>
-    <p class="rec num" style="margin:12px 0 0">كل وجبة: <b>${fmt(T.kcal)} سعرة</b> · <b class="mp">${fmt(T.p)} جم بروتين</b>${P.snack?`<br><small>والسناك حوالي ${fmt(r.kcal*0.1)} سعرة (١٠٪ من يومك)</small>`:""}</p>
+    <p class="per num">كل وجبة: <b>${fmt(T.kcal)} سعرة</b> · <b class="mp">${fmt(T.p)} جم بروتين</b>${P.snack?`<br><small>والسناك حوالي ${fmt(r.kcal*0.1)} سعرة (١٠٪ من يومك)</small>`:""}</p>
     <p class="note">مقادير الفطور والغداء والعشاء تحت محسوبة لوجبة وحدة من هذه القسمة: مصدر البروتين يُضبط على بروتين الوجبة، والنشويات والدهون على سعراتها، والخضار ثابتة. السناكات حصص ثابتة صغيرة.</p>`
     :`<div class="alert warn">أكمل بياناتك في «الحاسبة» أولاً، حتى تتعدل الوصفات على احتياجك. الآن تظهر بالمقادير الأساسية.</div>`;
-  $("rcats").innerHTML=cats.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===rcat}">${c}</button>`).join("");
+  $("rcats").innerHTML=cats.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===rcat}">${c}<small class="num">${fmt(DATA.recipes[c].length)}</small></button>`).join("");
+  const two=n=>n.toLocaleString("ar-SA",{minimumIntegerDigits:2});
   $("rlist").innerHTML=DATA.recipes[rcat].map((rc,i)=>{const items=scaleRecipe(rc,rcat,T),s=sum(items),k=cookN[rcat+i]||1,snack=rcat==="سناك";
-    return `<article class="panel rcard"><h3>${fmt(i+1)}. ${rc.name}</h3>
-    <div class="m num"><b>${fmt(s.kcal)} سعرة</b><span class="mp">بروتين ${fmt(s.p)}</span><span class="mc">كارب ${fmt(s.c)}</span><span class="mf">دهون ${fmt(s.f)}</span></div>
-    ${snack?"":`<div class="cook"><label for="ck${i}">أطبخ لـ</label><select id="ck${i}" data-ck="${i}">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===k?" selected":""}>${fmt(n)} ${n===1?"وجبة":n===2?"وجبتين":"وجبات"}</option>`).join("")}</select>${k>1?`<span class="note" style="margin:0">المقادير للكمية كاملة، قسّمها على ${fmt(k)}</span>`:""}</div>`}
-    <ul>${items.map(it=>`<li><span>${FOOD[it.id].name}</span><span class="num">${fmt(it.g*k)} جم${unitTxt(it.id,it.g*k)}</span></li>`).join("")}</ul>
-    ${rc.how?`<p>${rc.how}</p>`:""}</article>`}).join("");
+    return `<article class="rc">
+    <div class="rc-top"><span class="rc-no num">${fmt(i+1)}</span>
+      <div><h3>${rc.name}</h3><p class="rc-meta num"><span><i class="sw" style="background:var(--mp)"></i>بروتين ${fmt(s.p)}</span><span><i class="sw" style="background:var(--mc)"></i>كارب ${fmt(s.c)}</span><span><i class="sw" style="background:var(--mf)"></i>دهون ${fmt(s.f)}</span></p></div>
+      <div class="rc-k"><b class="num">${fmt(s.kcal)}</b><small>سعرة</small></div></div>
+    <ul class="ing">${items.map(it=>`<li><span>${FOOD[it.id].name}</span><span class="num">${fmt(it.g*k)} جم${unitTxt(it.id,it.g*k)}</span></li>`).join("")}</ul>
+    ${rc.how?`<p class="how">${rc.how}</p>`:""}
+    <div class="rc-act">
+      ${snack?"<span></span>":`<div class="cook"><label for="ck${i}">أطبخ لـ</label><select id="ck${i}" data-ck="${i}">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===k?" selected":""}>${fmt(n)} ${n===1?"وجبة":n===2?"وجبتين":"وجبات"}</option>`).join("")}</select>${k>1?`<span>الكمية كاملة، قسّمها على ${fmt(k)}</span>`:""}</div>`}
+      ${justAdded===rcat+i?`<span class="added" role="status">أُضيفت لوجبات اليوم</span>`:`<button type="button" class="ghost" data-log="${i}">أضف لوجبات اليوم</button>`}
+    </div></article>`}).join("");
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(b){P.day=b.dataset.day;update()}});
 $("mealInfo").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.dm){P.meals=+b.dataset.dm;update()}else if(b.dataset.ds){P.snack=b.dataset.ds==="1";update()}};
 $("rcats").onclick=e=>{const c=e.target.dataset.c;if(c){rcat=c;renderRecipes()}};
+$("rlist").onclick=e=>{const b=e.target.closest("[data-log]");if(!b)return;const rc=DATA.recipes[rcat][+b.dataset.log],r=plan();
+  const s=sum(scaleRecipe(rc,rcat,r.meal||null));logAdd({n:rc.name,c:rcat,kcal:Math.round(s.kcal),p:Math.round(s.p),cb:Math.round(s.c),f:Math.round(s.f)});
+  justAdded=rcat+b.dataset.log;renderRecipes();setTimeout(()=>{justAdded=null;renderRecipes()},2200)};
 $("rlist").onchange=e=>{const i=e.target.dataset.ck;if(i!==undefined){cookN[rcat+i]=+e.target.value;renderRecipes()}};
 
 // ---- exercise
-const actUI=makeActUI({el:$("acts"),get:()=>P.acts,set:L=>{P.acts=L},rmrH:()=>{const w=+P.weight,h=+P.height,a=+P.age;return w&&h&&a?(10*w+6.25*h-5*a+(P.sex==="m"?5:-161))/24:0},toNum,fmt,onChange:()=>{saveP();renderResult();renderRecipes()}});
+const actUI=makeActUI({el:$("acts"),get:()=>P.acts,set:L=>{P.acts=L},rmrH:()=>{const w=+P.weight,h=+P.height,a=+P.age;return w&&h&&a?(10*w+6.25*h-5*a+(P.sex==="m"?5:-161))/24:0},toNum,fmt,onChange:()=>{saveP();renderResult();renderRecipes();renderHome()}});
 // ---- tracker
-const tracker=makeTracker({key:"mz",store,toNum,fmt,fmt1,el:$("vTrack"),
+const tracker=makeTracker({key:"mz",store,toNum,fmt,fmt1,el:$("trackBox"),onChange:()=>{renderAnalytics();renderHome()},
   range:()=>({cut:{label:"تنشيف: نزول ٠٫٥–١٪ من الوزن أسبوعياً"},bulk:{label:"تضخيم: زيادة ٠٫٢٥–٠٫٥٪ أسبوعياً"},recomp:{label:"ريكومب: وزن ثابت تقريباً (±٠٫٢٥٪ أسبوعياً)"}}[P.goal]),
   rule:(ch,ws)=>{const c=ch[ch.length-1].pct,pc=(c>0?"+":"")+c.toLocaleString("ar-SA",{maximumFractionDigits:2})+"٪";
     if(P.goal==="cut"){
@@ -858,39 +1059,216 @@ const tracker=makeTracker({key:"mz",store,toNum,fmt,fmt1,el:$("vTrack"),
     if(c>0.25)return{delta:-100,text:`تغيّرك ${pc}، تزيد أكثر من المطلوب للريكومب. اخصم ١٠٠ سعرة يومياً.`};
     return{delta:0,text:`تغيّرك ${pc}، وزنك ثابت تقريباً كما هو مطلوب. تابع مقاساتك وقوتك.`}},
   ruleNote:`نطاقات الأهداف من المصادر ${R("src-helms")}${R("src-iraki")}. حجم خطوة التعديل (١٠٠–١٥٠ سعرة) ونطاق الريكومب اختيار عملي منّا، وليس رقماً من دراسة.`,
-  onApply:d=>{offset+=d;store.set("mz_offset",offset);renderResult();renderRecipes()},
-  getOffset:()=>offset, resetOffset:()=>{offset=0;store.set("mz_offset",0);renderResult();renderRecipes()}});
+  onApply:d=>{offset+=d;store.set("mz_offset",offset);renderResult();renderRecipes();renderHome()},
+  getOffset:()=>offset, resetOffset:()=>{offset=0;store.set("mz_offset",0);renderResult();renderRecipes();renderHome()}});
 
-// ---- sources
+// ---- sources list
 $("srcList").innerHTML=SOURCES.map((s,i)=>`<div class="src" id="${s.id}"><p><b>[${(i+1).toLocaleString("ar-SA")}]</b> ${s.t}</p><p>${s.use} <span class="lvl">${s.lvl}</span></p><p><a href="${s.u}" target="_blank" rel="noopener">${s.u}</a></p></div>`).join("");
 
-// ---- tabs
-const VIEWS={tCalc:"vCalc",tRecipes:"vRecipes",tWork:"vWork",tTrack:"vTrack",tSources:"vSources"};
-const workout=makeWorkout({el:$("vWork"),store,fmt,key:"mz_workout",onUse:(days,min)=>{let a=P.acts.find(x=>x.t==="weights");if(!a){a={t:"weights",l:0};P.acts.unshift(a)}a.d=days;a.min=min;update()}});workout.render();
-function show(t,anchor){Object.entries(VIEWS).forEach(([b,v])=>{$(v).hidden=b!==t;$(b).setAttribute("aria-pressed",b===t)});store.set("mz_tab",t);
+// ---- dates (local calendar day as YYYY-MM-DD)
+const iso=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const daysAgo=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+// Signed number with an explicit + or −, kept left-to-right inside Arabic text.
+const sgn=(n,d=2)=>`<bdi dir="ltr">${n>0?"+":n<0?"−":""}${Math.abs(n).toLocaleString("ar-SA",{maximumFractionDigits:d})}</bdi>`;
+const WD_SHORT=["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+const longDate=d=>d.toLocaleDateString("ar-SA-u-ca-gregory",{weekday:"long",day:"numeric",month:"long"});
+const shortDate=s=>new Date(s+"T12:00:00").toLocaleDateString("ar-SA-u-ca-gregory",{day:"numeric",month:"short"});
+
+// ---- food log: {date: {t: that day's kcal target when logged, items: [{n,c,kcal,p,cb,f}]}}
+let FLOG=store.get("mz_log",{});
+function saveLog(){const keep=iso(daysAgo(120));Object.keys(FLOG).forEach(k=>{if(k<keep)delete FLOG[k]});store.set("mz_log",FLOG)}
+function logAdd(it){const d=iso(new Date()),r=plan();FLOG[d]=FLOG[d]||{items:[]};FLOG[d].items.push(it);if(r.kcal)FLOG[d].t=Math.round(r.kcal);saveLog();renderHome();renderAnalytics()}
+const dayTotal=d=>(FLOG[d]?.items||[]).reduce((a,i)=>({kcal:a.kcal+i.kcal,p:a.p+i.p,c:a.c+i.cb,f:a.f+i.f}),{kcal:0,p:0,c:0,f:0});
+
+// ---- workout log: [{d, k}] completed sessions
+let WLOG=store.get("mz_wlog",[]);
+const wDone=d=>WLOG.some(x=>x.d===d);
+function toggleDone(d,k){WLOG=wDone(d)?WLOG.filter(x=>x.d!==d):[...WLOG,{d,k}];store.set("mz_wlog",WLOG);workout.render();renderHome();renderAnalytics()}
+
+const workout=makeWorkout({el:$("wkBox"),store,fmt,key:"mz_workout",isDone:wDone,onChange:()=>{renderHome();renderAnalytics()},
+  onUse:(days,min)=>{let a=P.acts.find(x=>x.t==="weights");if(!a){a={t:"weights",l:0};P.acts.unshift(a)}a.d=days;a.min=min;update()}});
+
+// ---- dashboard
+function ring(val,target){
+  const C=2*Math.PI*52,f=target?Math.min(1,val/target):0,over=target&&val>target*1.05;
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="أكلت ${fmt(val)} من ${fmt(target)} سعرة"><circle cx="60" cy="60" r="52" fill="none" stroke-width="7" class="ring-track"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke-width="7" stroke-linecap="round" class="ring-val${over?" over":""}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-f)}"/></svg>`;
+}
+const animate=el=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  el.querySelectorAll("[data-off]").forEach(c=>c.setAttribute("stroke-dashoffset",c.dataset.off));
+  el.querySelectorAll("[data-w]").forEach(i=>i.style.width=i.dataset.w);
+  el.querySelectorAll("[data-h]").forEach(i=>i.style.height=i.dataset.h)}));
+function weightsSorted(){return [...store.get("mz_w",[])].sort((a,b)=>a.d<b.d?-1:1)}
+function spark(ws){
+  if(ws.length<2)return"";const v=ws.map(w=>w.kg),lo=Math.min(...v),hi=Math.max(...v),rg=hi-lo||1;
+  const pts=v.map((y,i)=>`${(i/(v.length-1)*200).toFixed(1)},${(50-(y-lo)/rg*44).toFixed(1)}`);
+  return `<svg class="spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path d="M${pts.join("L")}" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function renderHome(){
+  if(!window.MZ_READY)return;
+  const el=$("vHome"),r=plan(),now=new Date(),h=now.getHours();
+  const greet=h<12?"صباح الخير":h<18?"مساء الخير":"مساء النور";
+  const head=`<header class="page-head dash-head"><p class="eyebrow">${longDate(now)}</p><h1>${greet}</h1></header>`;
+  if(r.stop||r.empty){
+    el.innerHTML=head+`<section class="panel welcome">${r.stop?`<div class="alert stop">${r.stop}</div>`:`<h2>ميزان يحسب احتياجك ويوزّعه على وجباتك وتمرينك.</h2>
+      <ol><li>أدخل بياناتك وهدفك في الحاسبة.</li><li>اختر وجباتك، وتتعدل مقاديرها على حصتك.</li><li>اختر برنامج تمرينك، وسجّل وزنك كل أسبوع.</li></ol>
+      <button type="button" class="primary" data-go="tCalc">ابدأ من الحاسبة</button>`}</section>`;
+    return;
+  }
+  const today=iso(now),T=dayTotal(today),items=FLOG[today]?.items||[],left=r.kcal-T.kcal;
+  const goalTxt={cut:"تنشيف",bulk:"تضخيم",recomp:"ريكومب"}[P.goal];
+  const mb=(nm,col,got,tg)=>`<div class="mbar"><div class="t"><span><i class="sw" style="background:${col}"></i>${nm}</span><span><b class="num">${fmt(got)}</b> <small class="num">/ ${fmt(tg)} جم</small></span></div><div class="bar"><i style="background:${col}" data-w="${Math.min(100,tg?got/tg*100:0)}%"></i></div></div>`;
+  // today's workout
+  const ws=workout.state(),sk=wkSessionOn(ws,now),done=wDone(today);
+  let wHtml;
+  if(sk){const D=WK_DAYS[sk];
+    wHtml=`<p class="eyebrow">تمرين اليوم</p><h3>${D.n}</h3><p class="sub">${D.tag}</p>
+      <ul class="exlist">${D.ex.map(s=>{const e=wkEx(s);return`<li><span>${e[0]}</span><span class="num">${fmt(e[1])} × ${e[2]}</span></li>`}).join("")}</ul>
+      <div class="row" style="align-items:center"><button type="button" class="primary done-btn" data-wdone="${sk}" aria-pressed="${done}">${done?"✓ أنهيت الحصة":"سجّل الحصة كمكتملة"}</button><button type="button" class="link" data-go="tWork">الشرح والبدائل</button></div>`;
+  }else{let nx=null,nd=0;for(let i=1;i<=7&&!nx;i++){const d=new Date(now);d.setDate(now.getDate()+i);const k=wkSessionOn(ws,d);if(k){nx=k;nd=d}}
+    wHtml=`<p class="eyebrow">تمرين اليوم</p><h3>يوم راحة</h3><p class="sub">العضلة تبني وقت الراحة. مشي خفيف وتمدد يكفي.</p>
+      ${nx?`<p class="note">الحصة الجاية: <b>${WK_DAYS[nx].n}</b>، يوم ${WK_WD[nd.getDay()]}.</p>`:""}
+      <div class="row" style="margin-top:14px"><button type="button" class="link" data-go="tWork">عرض البرنامج</button></div>`}
+  // last 7 days
+  const wk=[...Array(7)].map((_,j)=>{const d=daysAgo(6-j),k=iso(d),tot=dayTotal(k).kcal,t=FLOG[k]?.t||r.kcal,sc=Math.max(t*1.25,tot);
+    const hit=tot&&Math.abs(tot-t)<=t*.1,planned=!!wkSessionOn(ws,d);
+    return `<div class="d${j===6?" now":""}"><div class="col" title="${fmt(tot)} من ${fmt(t)}"><span class="tgt" style="bottom:${t/sc*100}%"></span><i class="${hit?"hit":""}" data-h="${tot/sc*100}%" style="height:0"></i></div>
+      <i class="w${wDone(k)?" done":planned?" plan":""}" aria-hidden="true"></i><span>${WD_SHORT[d.getDay()]}</span></div>`}).join("");
+  // progress
+  const W=weightsSorted(),last=W[W.length-1];
+  const avg=(a,b)=>{const L=W.filter(w=>w.d>iso(daysAgo(a))&&w.d<=iso(daysAgo(b)));return L.length?L.reduce((s,w)=>s+w.kg,0)/L.length:null};
+  const a1=avg(7,0),a0=avg(14,7),dlt=a1!=null&&a0!=null?a1-a0:null;
+  el.innerHTML=head+`
+  <section class="panel dhero">
+    <div>
+      <div class="ringbox">${ring(T.kcal,r.kcal)}<div class="ring-c"><b class="num">${fmt(Math.abs(left))}</b><small>${left>=0?"سعرة متبقية":"سعرة فوق هدفك"}</small></div></div>
+      <div class="ring-foot"><span>الهدف <b class="num">${fmt(r.kcal)}</b></span><span>أكلت <b class="num">${fmt(T.kcal)}</b></span></div>
+    </div>
+    <div class="mbars">
+      <div class="tags"><span class="tag on">${goalTxt}</span><span class="tag">${r.train?(r.dk==="train"?"يوم تمرين":"يوم راحة"):"يومياً"}</span>${offset?`<span class="tag num">تعديل ${offset>0?"+":"−"}${fmt(Math.abs(offset))}</span>`:""}</div>
+      ${mb("بروتين","var(--mp)",T.p,r.prot)}${mb("كربوهيدرات","var(--mc)",T.c,r.carb)}${mb("دهون","var(--mf)",T.f,r.fat)}
+      ${r.train?dayPick(r):""}
+    </div>
+  </section>
+  <div class="dgrid">
+    <section class="panel"><div class="h-row"><h2>وجبات اليوم</h2><button type="button" class="link" data-go="tRecipes">أضف وجبة</button></div>
+      ${items.length?`<div class="mlog">${items.map((it,i)=>`<div class="it"><span class="nm">${it.n}<small class="num">${it.c} · بروتين ${fmt(it.p)} · كارب ${fmt(it.cb)} · دهون ${fmt(it.f)}</small></span><span class="ctl"><span class="k num">${fmt(it.kcal)}</span><button type="button" class="x" data-ldel="${i}" aria-label="احذف ${it.n}">×</button></span></div>`).join("")}</div>`
+        :`<p class="sub">ما سجّلت شي اليوم. اختر من الوجبات واضغط «أضف لوجبات اليوم».</p><button type="button" class="ghost" data-go="tRecipes" style="margin-top:14px">تصفّح الوجبات</button>`}
+    </section>
+    <section class="panel today-w">${wHtml}</section>
+    <section class="panel"><div class="h-row"><h2>آخر تقدّم</h2><button type="button" class="link" data-go="tTrack">التفاصيل</button></div>
+      ${last?`<div class="stat"><b class="num">${fmt1(last.kg)} <small>كجم</small></b><small>آخر قياس: ${shortDate(last.d)}</small></div>
+        ${dlt!=null?`<p class="note">متوسط آخر ٧ أيام مقابل اللي قبلها: <b class="num ${dlt<0?"down":"up"}">${sgn(dlt)} كجم</b></p>`:""}${spark(W.slice(-14))}`
+        :`<p class="sub">سجّل وزنك ٣ مرات بالأسبوع عشان نتابع اتجاهك.</p><button type="button" class="ghost" data-go="tTrack" style="margin-top:14px">سجّل وزنك</button>`}
+    </section>
+    <section class="panel wide"><div class="h-row"><h2>أسبوعك</h2><span class="sub">آخر ٧ أيام</span></div>
+      <div class="week7">${wk}</div>
+      <div class="legend"><span><i class="sw" style="background:var(--sage)"></i>ضمن هدفك ±١٠٪</span><span><i class="sw" style="background:var(--beige);opacity:.85"></i>خارج الهدف</span><span><i class="sw" style="background:var(--bronze);height:2px"></i>الهدف</span><span><i class="sw" style="border:1px solid var(--bronze);border-radius:50%"></i>تمرين مخطط</span><span><i class="sw" style="background:var(--sage);border-radius:50%"></i>تمرين مكتمل</span></div>
+    </section>
+  </div>`;
+  animate(el);
+}
+$("vHome").addEventListener("click",e=>{
+  const l=e.target.closest("[data-ldel]");if(l){const d=iso(new Date());FLOG[d].items.splice(+l.dataset.ldel,1);saveLog();renderHome();renderAnalytics();return}
+  const w=e.target.closest("[data-wdone]");if(w)toggleDone(iso(new Date()),w.dataset.wdone);
+});
+
+// ---- analytics (progress page): only from the person's own records
+function weightChart(W){
+  const w=600,h=230,px=34,py=18,v=W.map(x=>x.kg),lo=Math.floor(Math.min(...v)-.5),hi=Math.ceil(Math.max(...v)+.5);
+  const t0=Date.parse(W[0].d),t1=Date.parse(W[W.length-1].d),span=t1-t0||1;
+  const X=d=>w-px-(Date.parse(d)-t0)/span*(w-px*2),Y=k=>py+(hi-k)/(hi-lo)*(h-py*2);
+  // 7-day rolling mean of the readings
+  const roll=W.map(x=>{const L=W.filter(y=>Date.parse(y.d)<=Date.parse(x.d)&&Date.parse(x.d)-Date.parse(y.d)<7*864e5);return[x.d,L.reduce((s,y)=>s+y.kg,0)/L.length]});
+  const ticks=[lo,(lo+hi)/2,hi];
+  return `<div class="chart" id="wchart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="منحنى الوزن من ${fmt1(v[0])} إلى ${fmt1(v[v.length-1])} كجم">
+    <g class="grid">${ticks.map(k=>`<line x1="${px}" x2="${w-px}" y1="${Y(k)}" y2="${Y(k)}"/>`).join("")}</g>
+    ${ticks.map(k=>`<text class="ax" x="${px-6}" y="${Y(k)+4}" text-anchor="end">${fmt1(k)}</text>`).join("")}
+    <text class="ax" x="${w-px}" y="${h-2}" text-anchor="end">${shortDate(W[0].d)}</text><text class="ax" x="${px}" y="${h-2}" text-anchor="start">${shortDate(W[W.length-1].d)}</text>
+    <path class="avg" d="M${roll.map(([d,k])=>`${X(d).toFixed(1)},${Y(k).toFixed(1)}`).join("L")}"/>
+    <path class="ln" d="M${W.map(x=>`${X(x.d).toFixed(1)},${Y(x.kg).toFixed(1)}`).join("L")}"/>
+    ${W.map((x,i)=>`<circle class="pt" r="3.5" cx="${X(x.d).toFixed(1)}" cy="${Y(x.kg).toFixed(1)}" data-i="${i}"/>`).join("")}
+  </svg><div class="tip" hidden></div></div>
+  <div class="legend"><span><i class="sw" style="background:var(--bronze)"></i>القياسات</span><span><i class="sw" style="background:var(--sage)"></i>متوسط ٧ أيام</span></div>`;
+}
+function renderAnalytics(){
+  if(!window.MZ_READY)return;
+  const W=weightsSorted(),r=plan(),ws=workout.state(),perWeek=WK_PLANS[ws.days].pat.reduce((a,b)=>a+b,0);
+  // calories: last 7 days with any log
+  const d7=[...Array(7)].map((_,j)=>iso(daysAgo(j))).filter(k=>FLOG[k]?.items?.length);
+  const hits=d7.filter(k=>{const t=FLOG[k].t||r.kcal||0,e=dayTotal(k).kcal;return t&&Math.abs(e-t)<=t*.1}).length;
+  // workouts: last 28 days
+  const from28=iso(daysAgo(27)),done28=WLOG.filter(x=>x.d>=from28).length,plan28=perWeek*4;
+  const first=W[0],last=W[W.length-1];
+  const bars=[...Array(8)].map((_,j)=>{const a=iso(daysAgo((7-j)*7+6)),b=iso(daysAgo((7-j)*7)),n=WLOG.filter(x=>x.d>=a&&x.d<=b).length;
+    return `<div><i class="${n?"":"miss"}" data-h="${Math.min(100,n/perWeek*100)}%" style="height:0" title="${fmt(n)} حصص"></i><span>${shortDate(a)}</span></div>`}).join("");
+  const hist=[...WLOG].sort((a,b)=>a.d<b.d?1:-1).slice(0,8);
+  const cal=[...Array(14)].map((_,j)=>iso(daysAgo(j))).filter(k=>FLOG[k]?.items?.length);
+  const el=$("anBox");
+  el.innerHTML=`
+  <section class="panel"><div class="stats">
+    <div class="stat"><small>آخر وزن</small><b class="num">${last?fmt1(last.kg):"—"}</b><small>${last?shortDate(last.d):"ما فيه قياسات"}</small></div>
+    <div class="stat"><small>التغيّر من أول قياس</small><b class="num ${last&&first&&last.kg<first.kg?"down":"up"}">${W.length>1?sgn(last.kg-first.kg,1):"—"}</b><small>${W.length>1?`كجم خلال ${fmt((Date.parse(last.d)-Date.parse(first.d))/864e5)} يوم`:"يحتاج قياسين"}</small></div>
+    <div class="stat"><small>التزام السعرات</small><b class="num">${d7.length?`${fmt(hits)}/${fmt(d7.length)}`:"—"}</b><small>${d7.length?"أيام ضمن ±١٠٪ آخر أسبوع":"سجّل وجباتك من «الوجبات»"}</small></div>
+    <div class="stat"><small>انتظام التمرين</small><b class="num">${fmt(done28)}/${fmt(plan28)}</b><small>حصة آخر ٤ أسابيع</small></div>
+  </div></section>
+  <section class="panel"><div class="h-row"><h2>منحنى الوزن</h2></div>
+    ${W.length>=2?weightChart(W):`<p class="sub">يظهر المنحنى بعد قياسين أو أكثر. سجّل وزنك من الأسفل.</p>`}
+  </section>
+  <div class="dgrid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
+    <section class="panel"><div class="h-row"><h2>حصص التمرين</h2><span class="sub">آخر ٨ أسابيع</span></div>
+      <div class="bars8">${bars}</div>
+      <p class="note">العمود الممتلئ = ${fmt(perWeek)} حصص، حسب برنامجك الحالي.</p>
+      <hr class="rule">
+      <h3>سجل الحصص</h3>
+      ${hist.length?`<div class="hist">${hist.map(x=>`<div class="it"><span>${WK_DAYS[x.k]?.n||"حصة"}</span><span>${longDate(new Date(x.d+"T12:00:00"))}</span></div>`).join("")}</div>`:`<p class="sub">سجّل حصتك من الرئيسية بعد ما تخلص.</p>`}
+    </section>
+    <section class="panel"><div class="h-row"><h2>سجل السعرات</h2><span class="sub">آخر ١٤ يوم</span></div>
+      ${cal.length?`<div class="tbl"><table><thead><tr><th>اليوم</th><th>أكلت</th><th>الهدف</th><th>الفرق</th></tr></thead><tbody>${cal.map(k=>{const e=dayTotal(k).kcal,t=FLOG[k].t||r.kcal||0,df=e-t;
+        return`<tr><td>${shortDate(k)}</td><td class="num">${fmt(e)}</td><td class="num">${t?fmt(t):"—"}</td><td class="num ${Math.abs(df)<=t*.1?"up":"down"}">${t?sgn(Math.round(df),0):"—"}</td></tr>`}).join("")}</tbody></table></div>`
+        :`<p class="sub">ما فيه أيام مسجّلة بعد.</p>`}
+    </section>
+  </div>`;
+  animate(el);
+  const ch=el.querySelector("#wchart");if(ch){const svg=ch.querySelector("svg"),tip=ch.querySelector(".tip"),pts=[...svg.querySelectorAll(".pt")];
+    const pick=e=>{const b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*600;let best=pts[0];pts.forEach(p=>{if(Math.abs(+p.getAttribute("cx")-x)<Math.abs(+best.getAttribute("cx")-x))best=p});
+      pts.forEach(p=>p.classList.toggle("hl",p===best));const w=W[+best.dataset.i];tip.hidden=false;tip.textContent=`${shortDate(w.d)} · ${fmt1(w.kg)} كجم`;
+      tip.style.left=(+best.getAttribute("cx")/600*b.width)+"px";tip.style.top=(+best.getAttribute("cy")/230*b.height)+"px";tip.style.transform="translate(-50%,-130%)"};
+    svg.addEventListener("pointermove",pick);svg.addEventListener("pointerdown",pick);svg.addEventListener("pointerleave",()=>{tip.hidden=true;pts.forEach(p=>p.classList.remove("hl"))})}
+}
+
+// ---- navigation
+const VIEWS={tHome:"vHome",tCalc:"vCalc",tRecipes:"vRecipes",tWork:"vWork",tTrack:"vTrack",tSources:"vSources"};
+function show(t,anchor){if(!VIEWS[t])t="tHome";Object.entries(VIEWS).forEach(([b,v])=>{$(v).hidden=b!==t;$(b).setAttribute("aria-pressed",b===t)});store.set("mz_tab",t);
   if(anchor){const el=document.getElementById(anchor);if(el)el.scrollIntoView({block:"start"})}else scrollTo(0,0)}
 Object.keys(VIEWS).forEach(b=>$(b).onclick=()=>show(b));
-document.addEventListener("click",e=>{const a=e.target.closest("[data-src]");if(a){e.preventDefault();show("tSources",a.dataset.src)}});
-update();actUI.render();show(store.get("mz_tab","tCalc"));
-// Theme: auto -> light -> dark
-const THEMES=["auto","light","dark"],TICON={auto:"🌓",light:"☀️",dark:"🌙"},TNAME={auto:"تلقائي حسب الجهاز",light:"فاتح",dark:"داكن"};
-let theme=store.get("mz_theme","auto");
-function applyTheme(){const h=document.documentElement;if(theme==="auto")delete h.dataset.theme;else h.dataset.theme=theme;
-  const b=$("themeBtn");b.textContent=TICON[theme];b.title="الوضع: "+TNAME[theme];
-  const dark=theme==="dark"||(theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
-  document.querySelector('meta[name="theme-color"]').content=dark?"#0b0d0f":"#f1f3ee"}
-$("themeBtn").onclick=()=>{theme=THEMES[(THEMES.indexOf(theme)+1)%3];store.set("mz_theme",theme);applyTheme()};
-matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",applyTheme);
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){e.preventDefault();show(g.dataset.go);return}
+  const a=e.target.closest("[data-src]");if(a){e.preventDefault();show("tSources",a.dataset.src)}});
+
+// ---- theme: dark is the brand default; light is the warm paper variant
+let theme=store.get("mz_theme","dark");if(theme!=="light")theme="dark";
+function applyTheme(){const h=document.documentElement;if(theme==="light")h.dataset.theme="light";else delete h.dataset.theme;
+  document.querySelectorAll(".js-theme use").forEach(u=>u.setAttribute("href",theme==="light"?"#i-moon":"#i-sun"));
+  document.querySelectorAll(".js-theme-t").forEach(s=>s.textContent=theme==="light"?"الوضع الداكن":"الوضع الفاتح");
+  document.querySelectorAll(".js-theme").forEach(b=>b.setAttribute("aria-label",theme==="light"?"التبديل للوضع الداكن":"التبديل للوضع الفاتح"));
+  document.querySelector('meta[name="theme-color"]').content=theme==="light"?"#F4EFE8":"#111110"}
+document.querySelectorAll(".js-theme").forEach(b=>b.onclick=()=>{theme=theme==="light"?"dark":"light";store.set("mz_theme",theme);applyTheme()});
 applyTheme();
-// Install: native prompt where the browser offers one (Android, desktop Chrome/Edge); instructions elsewhere (iOS, Samsung Internet without prompt).
+
+// ---- install: native prompt where offered (Android, desktop Chrome/Edge); instructions elsewhere (iOS)
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-let deferred=null;const ib=$("installBtn");
+let deferred=null;const IB=[...document.querySelectorAll(".js-install")];
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-if(!standalone&&isIOS)ib.hidden=false;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone)ib.hidden=false});
-addEventListener("appinstalled",()=>{ib.hidden=true;deferred=null});
-ib.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;ib.hidden=true}else show("tSources","install")};
+const showIB=v=>IB.forEach(b=>b.hidden=!v);
+if(!standalone&&isIOS)showIB(true);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone)showIB(true)});
+addEventListener("appinstalled",()=>{showIB(false);deferred=null});
+IB.forEach(b=>b.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;showIB(false)}else show("tSources","install")});
+
+window.MZ_READY=true;update();workout.render();show(store.get("mz_tab","tHome"));
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
 </script>
 </body>
 </html>
