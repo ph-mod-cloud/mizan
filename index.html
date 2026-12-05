@@ -382,7 +382,7 @@ th:first-child,td:first-child{text-align:right}
 @media (max-width:640px){.chart .ax{font-size:21px}.chart .pt{r:6px}}
 
 .msgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-@media (min-width:700px){.msgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:700px){.msgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .guide{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:10px}
 .guide summary{cursor:pointer;color:var(--bronze-text);font-weight:500;font-size:.9rem}
 .guide ul{margin:10px 0 0;padding-inline-start:18px;color:var(--muted);font-size:.9rem}
@@ -1251,16 +1251,21 @@ function renderAnalytics(){
 }
 
 // ---- body measurements: stored in cm as [{d, v:{site: cm}}]; shown in cm or inches
+// Limbs are measured per side: the two sides often differ, and comparing a side with itself is more exact.
+const LIMB={arm:["الذراع","منتصف العضد، والذراع مرخية جنبك (أو مشدودة، بس كل مرة نفس الطريقة)"],forearm:["الساعد","أعرض نقطة تحت الكوع"],
+  thigh:["الفخذ","أعرض نقطة تحت المؤخرة، والوزن موزّع على الرجلين"],calf:["السمانة","أعرض نقطة في السمانة، واقف والوزن على الرجلين"]};
 const SITES=[["neck","الرقبة","تحت تفاحة آدم، والشريط مائل قليل للأمام"],["shoulders","الأكتاف","أعرض نقطة حول الكتفين والذراعين نازلة"],["chest","الصدر","عند الحلمة، بعد زفير عادي"],
-  ["arm","الذراع","منتصف العضد، والذراع مرخية جنبك (أو مشدودة، بس كل مرة نفس الطريقة)"],["forearm","الساعد","أعرض نقطة تحت الكوع"],
   ["waist","الخصر","منتصف المسافة بين آخر ضلع وأعلى عظمة الحوض، بعد زفير عادي (طريقة WHO)"],["belly","البطن","على مستوى السرة"],["hips","الورك","أعرض نقطة حول المؤخرة"],
-  ["thigh","الفخذ","أعرض نقطة تحت المؤخرة، والوزن على الرجلين"],["calf","السمانة","أعرض نقطة في السمانة"]];
-const SNAME=Object.fromEntries(SITES.map(s=>[s[0],s[1]]));
+  ...Object.entries(LIMB).flatMap(([k,[n,h]])=>[[k+"R",n+" اليمين",h],[k+"L",n+" اليسار",h]])];
+// Older entries saved one value per limb without a side; keep showing them.
+const LEGACY=Object.entries(LIMB).map(([k,[n]])=>[k,n+" (بدون جهة)",""]);
+const ALLS=[...SITES,...LEGACY];
+const SNAME=Object.fromEntries(ALLS.map(s=>[s[0],s[1]]));
 let MEAS=store.get("mz_meas",[]),MUNIT=store.get("mz_munit","cm"),MSITE=store.get("mz_msite","waist");
 const CM_IN=2.54,toU=cm=>MUNIT==="in"?cm/CM_IN:cm,fromU=x=>MUNIT==="in"?x*CM_IN:x,UN=()=>MUNIT==="in"?"إنش":"سم";
 const measSorted=()=>[...MEAS].sort((a,b)=>a.d<b.d?-1:1);
 function renderMeasure(){
-  const el=$("msBox"),M=measSorted(),used=SITES.filter(([k])=>M.some(m=>m.v[k]!=null));
+  const el=$("msBox"),M=measSorted(),used=ALLS.filter(([k])=>M.some(m=>m.v[k]!=null));
   const series=k=>M.filter(m=>m.v[k]!=null).map(m=>({d:m.d,kg:toU(m.v[k])}));
   const charted=used.filter(([k])=>series(k).length>=2);if(charted.length&&!charted.some(([k])=>k===MSITE))MSITE=charted[0][0];
   const f1=x=>(Math.round(x*10)/10).toLocaleString("ar-SA");
@@ -1272,13 +1277,17 @@ function renderMeasure(){
     <div class="row" style="margin-top:14px;align-items:center"><button type="button" class="primary" id="msSave">احفظ القياسات</button><span class="note" id="msMsg" style="margin:0" role="status"></span></div>
     <p class="note">سجّل اللي تبيه بس، والخانات الفاضية تنترك. إذا سجّلت لنفس التاريخ مرة ثانية، الأرقام الجديدة تتحدّث والباقي يبقى.</p>
     <details class="guide"><summary>كيف تقيس صح</summary>
-      <ul>${SITES.map(([,n,h])=>`<li><b>${n}:</b> ${h}.</li>`).join("")}</ul>
+      <ul>${[...SITES.slice(0,6).map(s=>[s[1],s[2]]),...Object.values(LIMB)].map(([n,h])=>`<li><b>${n}:</b> ${h}.</li>`).join("")}</ul>
+      <p class="note">الأطراف تنقاس كل جهة لحالها، وقارن كل جهة بنفسها مع الوقت. فرق بسيط بين الجهتين طبيعي، وغالباً الجهة اللي تكتب فيها أكبر شوي.</p>
       <p class="note">قِس الصباح قبل الأكل وقبل التمرين، بشريط مرن ملاصق للجلد بدون ما يضغطه، وخلّ نفس الشخص يقيس بنفس الطريقة. قياس كل أسبوعين يكفي، لأن الفرق الأسبوعي غالباً أصغر من خطأ القياس نفسه. طريقة الخصر من <a href="https://www.who.int/publications/i/item/9789241501491" target="_blank" rel="noopener">تقرير WHO عن محيط الخصر ونسبة الخصر للورك (2011)</a>، والباقي إرشادات عملية.</p>
     </details>
   </section>
   ${used.length?`<section class="panel"><div class="h-row"><h2>تغيّر القياسات</h2><span class="sub">من أول قياس لآخر قياس</span></div>
     <div class="tbl"><table><thead><tr><th>الموضع</th><th>الأول</th><th>الأخير</th><th>التغيّر</th></tr></thead><tbody>${used.map(([k,n])=>{const s=series(k),a0=s[0],a1=s[s.length-1],df=a1.kg-a0.kg;
       return`<tr><td>${n}</td><td class="num">${f1(a0.kg)}<br><small class="sub">${shortDate(a0.d)}</small></td><td class="num">${f1(a1.kg)}<br><small class="sub">${shortDate(a1.d)}</small></td><td class="num">${s.length>1?sgn(Math.round(df*10)/10,1)+" "+UN():"—"}</td></tr>`}).join("")}</tbody></table></div>
+    ${(()=>{const rows=Object.entries(LIMB).map(([k,[n]])=>{const m=[...M].reverse().find(x=>x.v[k+"R"]!=null&&x.v[k+"L"]!=null);if(!m)return"";const df=toU(m.v[k+"R"])-toU(m.v[k+"L"]);
+        return`<div class="it"><span>${n}</span><span class="num">اليمين ${f1(toU(m.v[k+"R"]))} · اليسار ${f1(toU(m.v[k+"L"]))} · ${Math.abs(df)<.05?"متساويين":(df>0?"اليمين":"اليسار")+" أكبر بـ "+f1(Math.abs(df))+" "+UN()} <small class="sub">(${shortDate(m.d)})</small></span></div>`}).join("");
+      return rows?`<hr class="rule"><h3>الفرق بين اليمين واليسار</h3><div class="hist">${rows}</div>`:""})()}
     ${charted.length?`<hr class="rule"><div class="seg msites" role="group" aria-label="اختر الموضع">${charted.map(([k,n])=>`<button type="button" data-msite="${k}" aria-pressed="${k===MSITE}">${n}</button>`).join("")}</div>
       <div style="margin-top:14px">${weightChart(series(MSITE),{id:"mchart",name:SNAME[MSITE],unit:UN(),avg:false,step:MUNIT==="in"?.5:1})}</div>`:`<p class="note">المنحنى يظهر لما يكون عندك قياسين أو أكثر لنفس الموضع.</p>`}
   </section>
