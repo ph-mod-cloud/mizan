@@ -405,6 +405,37 @@ th:first-child,td:first-child{text-align:right}
 #ufDetails summary h2::after{content:" ＋";color:var(--bronze);font-size:.9em}
 #ufDetails[open] summary h2::after{content:" −"}
 @media (max-width:520px){.fc-row{grid-template-columns:minmax(0,1fr) 72px 64px 30px;gap:6px}}
+/* macro calculator cards */
+.mcc{border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;margin-top:14px;background:var(--bg)}
+.mcc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.mcc-h b{font-family:var(--display);font-weight:500;font-size:1.1rem}
+.mcc-h span{color:var(--muted);font-size:.86rem}
+.mcc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.mcc-row>.field:first-child{grid-column:1/-1}
+.mcc-r{margin-top:10px;font-size:.92rem;line-height:1.85}
+.ok{color:var(--sage)}
+button.sm{font-size:.86rem;padding:7px 12px;min-height:36px}
+button:disabled{opacity:.45;cursor:default}
+/* food picker */
+.fp-sel{display:none}
+.fp-btn{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;width:100%;min-width:0;text-align:start;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}
+.fp-btn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fp-btn::after{content:"⌕";color:var(--muted);font-size:1.1rem}
+.fp-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.fp-sh{background:var(--s1);color:var(--fg);width:100%;max-width:560px;height:min(82vh,680px);border-radius:18px 18px 0 0;border:1px solid var(--line);display:flex;flex-direction:column;padding:14px 14px calc(10px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.fp-ov{align-items:center}.fp-sh{border-radius:18px}}
+.fp-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.fp-hd b{font-family:var(--display);font-weight:500;font-size:1.05rem}
+.fp-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.fp-tabs::-webkit-scrollbar{display:none}
+.fp-tabs button{flex:none;font:inherit;font-size:.88rem;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 13px;cursor:pointer}
+.fp-tabs button[aria-pressed="true"]{border-color:var(--bronze);color:var(--fg);background:var(--s2)}
+.fp-q{margin:2px 0 8px}
+.fp-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+.fp-it{display:block;width:100%;text-align:start;font:inherit;color:var(--fg);background:transparent;border:0;border-bottom:1px solid var(--line-soft);padding:11px 8px;cursor:pointer}
+.fp-it[aria-selected="true"]{background:var(--s2);box-shadow:inset 3px 0 0 var(--bronze)}
+.fp-it small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.fp-h{color:var(--muted);font-size:.85rem;padding:10px 8px 4px}
 
 </style>
 </head>
@@ -1380,21 +1411,16 @@ function fcOpts(sel,filter){
 }
 
 $("fcBox").innerHTML=`
-<section class="panel" id="rvPanel">
-  <h2>كم جرام أحتاج؟</h2>
-  <p class="note" style="margin-top:0">اختر البروتين أو الكارب أو الدهون ومصدره، ويطلع لك وزن الأكل.</p>
-  <div class="seg" role="group" aria-label="العنصر" id="rvSeg"><button type="button" data-rv="p">بروتين</button><button type="button" data-rv="c">كارب</button><button type="button" data-rv="f">دهون</button></div>
-  <div class="row" style="margin-top:12px">
-    <div class="field"><label for="rvFood">المصدر</label><select id="rvFood"></select></div>
-    <div class="field small"><label for="rvAmt" id="rvAmtLbl">بروتين (جم)</label><input id="rvAmt" class="n" type="text" inputmode="decimal" autocomplete="off"></div>
-  </div>
-  <p class="lbl" style="margin:14px 0 8px">قسّم يومك على:</p>
-  <div class="seg segGrid" role="group" aria-label="عدد الوجبات" id="rvMeals"></div>
-  <div class="fc-out" id="rvRec"></div>
-  <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="rvMeal">استخدم احتياج الوجبة</button><button type="button" class="ghost" id="rvLeft">المتبقي لي اليوم</button></div>
-  <div class="fc-out" id="rvOut"></div>
-  <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="rvToMB">أضفه لحاسبة الوجبة</button><button type="button" class="primary" id="rvLog">سجّله اليوم</button></div>
-  <p class="note" id="rvMsg" role="status"></p>
+<section class="panel" id="mcPanel">
+  <h2>حاسبة الماكروز</h2>
+  <p class="note" style="margin-top:0">اختر مصدر البروتين والكارب والدهون، ويطلع لك كم جرام تحتاج من كل واحد عشان تغطي احتياج وجبتك.</p>
+  <p class="lbl" style="margin:10px 0 8px">قسّم يومك على:</p>
+  <div class="seg segGrid" role="group" aria-label="عدد الوجبات" id="mcMeals"></div>
+  <div class="fc-out" id="mcNeed"></div>
+  <div id="mcCards"></div>
+  <div class="fc-out" id="mcSum"></div>
+  <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="mcToMB">انقلها لحاسبة الوجبة</button><button type="button" class="primary" id="mcLog">سجّل الوجبة كاملة</button></div>
+  <p class="note" id="mcMsg" role="status"></p>
 </section>
 
 <section class="panel" id="mbPanel">
@@ -1440,46 +1466,73 @@ $("fcBox").innerHTML=`
   </details>
 </section>`;
 
-// ---- 1) reverse calculator
-let RV=store.get("mz_rv",null)||{m:"p",amt:"",id:"chicken"};
-if(!FOOD[RV.id])RV.id="chicken";
-function rvOpts(){const m=RV.m,ok=f=>f[m]>=1;
-  if(!ok(FOOD[RV.id]))RV.id=DATA.foods.filter(ok).sort((a,b)=>b[m]/Math.max(b.kcal,1)-a[m]/Math.max(a.kcal,1))[0].id;
-  return fcOpts(RV.id,ok)}
+// ---- 1) macro calculator: protein, then carbs, then fat. Each card fills what is still missing
+// from the meal's need after the sources above it (chicken's fat counts toward the fat need).
 function mealNeed(){const r=plan();if(!r.meal)return null;const sh=P.snack?0.9:1;
   return {kcal:r.meal.kcal,p:r.meal.p,c:r.carb*sh/P.meals,f:r.fat*sh/P.meals}}
-function rvCalc(){const x=FOOD[RV.id],a=+toNum(RV.amt)||0;if(!a||!x[RV.m])return null;const g=a*100/x[RV.m];return {g,m:macros(RV.id,g),x}}
-const unitOf=(x,g)=>x.unit_g?` (≈ ${fmt1(g/x.unit_g)} ${x.unit})`:"";
-function rvRec(){
-  const mw=n=>n===2?"وجبتين":fmt(n)+" وجبات";
-  $("rvMeals").innerHTML=[2,3,4,5].map(n=>`<button type="button" data-rvn="${n}" aria-pressed="${n===P.meals}">${mw(n)}</button>`).join("");
-  const N=mealNeed(),x=FOOD[RV.id];
-  if(!N){$("rvRec").innerHTML=`<span class="warnline">أكمل بياناتك في «الحاسبة» عشان يطلع لك احتياج الوجبة.</span>`;return}
-  const need=Math.round(N[RV.m]),g=x[RV.m]?need*100/x[RV.m]:0,m=macros(RV.id,g);
-  $("rvRec").innerHTML=`احتياج الوجبة الواحدة (${mw(P.meals)}${P.snack?" + سناك":""}): ${mline({kcal:N.kcal,p:Math.round(N.p),c:Math.round(N.c),f:Math.round(N.f)})}`+
-    `<br>ترشيح: عشان توصل ${MN[RV.m]} وجبتك (${fmt(need)} جم) تحتاج <b>${fmt(Math.round(g))} جم ${x.name}</b>${unitOf(x,g)} = ${fmt(m.kcal)} سعرة`+
-    (m.kcal>N.kcal*1.05?`<br><span class="warnline">لوحده يتعدى سعرات الوجبة (${fmt(N.kcal)})، اختر مصدر أنظف أو قلّل الكمية.</span>`:"");
-}
-function rvOut(){rvRec();store.set("mz_rv",RV);const r=rvCalc(),o=$("rvOut");
-  if(!r){o.innerHTML="اكتب الكمية بالجرام.";return}
-  const kc=r.m.kcal>0?r.m[RV.m]*(RV.m==="f"?9:4)/r.m.kcal*100:0;
-  o.innerHTML=`تحتاج <b>${fmt(Math.round(r.g))} جم</b> من ${r.x.name}${unitOf(r.x,r.g)}<br>ومعها: ${mline(r.m)}`+
-    (kc<40?`<br><span class="warnline">مصدر ضعيف لل${MN[RV.m]}: ${fmt(kc)}٪ بس من سعراته منه.</span>`:"")+(r.x.note?`<br><small class="sub">${r.x.note}</small>`:"")}
-function renderRV(){document.querySelectorAll("[data-rv]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.rv===RV.m));
-  $("rvAmtLbl").textContent=MN[RV.m]+" (جم)";$("rvAmt").value=RV.amt;$("rvFood").innerHTML=rvOpts();rvOut()}
 const flash=(id,t)=>{$(id).textContent=t;clearTimeout(flash[id]);flash[id]=setTimeout(()=>{$(id).textContent=""},3500)};
-$("rvSeg").onclick=e=>{const m=e.target.closest("[data-rv]");if(!m)return;RV.m=m.dataset.rv;renderRV()};
-$("rvAmt").oninput=()=>{RV.amt=$("rvAmt").value;rvOut()};
-$("rvFood").onchange=()=>{RV.id=$("rvFood").value;rvOut()};
-$("rvMeals").onclick=e=>{const b=e.target.closest("[data-rvn]");if(!b)return;P.meals=+b.dataset.rvn;update()};
-$("rvMeal").onclick=()=>{const N=mealNeed();if(!N)return;RV.amt=String(Math.round(N[RV.m]));$("rvAmt").value=RV.amt;rvOut()};
-$("rvLeft").onclick=()=>{const r=plan();if(!r.meal)return;const T=dayTotal(iso(new Date())),tg={p:r.prot,c:r.carb,f:r.fat}[RV.m],left=r1(tg-T[RV.m]);
-  if(left<=0){flash("rvMsg",`خلّصت ${MN[RV.m]} اليوم.`);return}RV.amt=String(left);$("rvAmt").value=RV.amt;rvOut()};
-$("rvToMB").onclick=()=>{const r=rvCalc();if(!r)return;const g=String(r1(r.g)),e=MB.rows.find(x=>x.id===RV.id&&!x.g);
-  if(e)e.g=g;else MB.rows.push({id:RV.id,g});saveMB();renderMB();flash("rvMsg","انضاف لحاسبة الوجبة تحت.")};
-$("rvLog").onclick=()=>{const r=rvCalc();if(!r)return;
-  logAdd({n:r.x.name,c:`${fmt(Math.round(r.g))} جم`,kcal:Math.round(r.m.kcal),p:Math.round(r.m.p),cb:Math.round(r.m.c),f:Math.round(r.m.f)});
-  flash("rvMsg",`انسجّل ${fmt(Math.round(r.g))} جم ${r.x.name} في وجبات اليوم.`)};
+const MCK=[["p","بروتين","mp"],["c","كارب","mc"],["f","دهون","mf"]],MCD={p:"chicken",c:"rice",f:"oil"};
+let MC=store.get("mz_mc",null)||{p:{id:"chicken",g:"",t:false},c:{id:"rice",g:"",t:false},f:{id:"oil",g:"",t:false}};
+MCK.forEach(([k])=>{if(!MC[k]||!FOOD[MC[k].id])MC[k]={id:MCD[k],g:"",t:false}});
+const saveMC=()=>store.set("mz_mc",MC);
+const mcOpts=(k,sel)=>DATA.foods.filter(f=>f[k]>=1).sort((a,b)=>b[k]/Math.max(b.kcal,1)-a[k]/Math.max(a.kcal,1))
+  .map(f=>`<option value="${f.id}"${f.id===sel?" selected":""}>${f.name}</option>`).join("");
+function mcCalc(){const N=mealNeed()||{kcal:0,p:0,c:0,f:0},cov={kcal:0,p:0,c:0,f:0},out={};
+  MCK.forEach(([k])=>{const S=MC[k],x=FOOD[S.id],rem=Math.max(0,N[k]-cov[k]),rec=rem>0.5&&x[k]?rem*100/x[k]:0,g=S.t?(+toNum(S.g)||0):rec,m=macros(S.id,g),from={...cov};
+    ["kcal","p","c","f"].forEach(q=>cov[q]+=m[q]);out[k]={x,rem,rec,g,m,from}});
+  return {N,out,tot:cov}}
+const mcU=(x,g)=>x.unit_g&&g?` (≈ ${fmt1(g/x.unit_g)} ${x.unit})`:"";
+function renderMC(){
+  $("mcCards").innerHTML=MCK.map(([k,n,cl])=>{const x=FOOD[MC[k].id];
+    return `<div class="mcc" data-k="${k}"><div class="mcc-h"><b class="${cl}">${n}</b><span class="num" id="mcH_${k}"></span></div>
+      <div class="mcc-row">
+        <div class="field"><label for="mcS_${k}">مصدر ال${n}</label><select id="mcS_${k}" data-fp="${k.toUpperCase()}">${mcOpts(k,MC[k].id)}</select></div>
+        <div class="field"><label for="mcG_${k}">جرام</label><input id="mcG_${k}" class="n" data-mcg="${k}" type="text" inputmode="decimal" autocomplete="off"></div>
+        ${x.unit_g?`<div class="field"><label for="mcU_${k}">${x.unit}</label><input id="mcU_${k}" class="n" data-mcu="${k}" type="text" inputmode="decimal" autocomplete="off"></div>`:""}
+      </div>
+      <div class="mcc-r num" id="mcR_${k}"></div>
+      <div class="row" style="margin-top:8px;align-items:center"><button type="button" class="ghost sm" data-mcadd="${k}">أضف ${x.name} لأكلي</button><button type="button" class="link" data-mcreset="${k}" hidden>رجّع الموصى به</button></div></div>`}).join("");
+  mcUpdate(true);
+}
+function mcUpdate(all){
+  const mw=n=>n===2?"وجبتين":fmt(n)+" وجبات";
+  $("mcMeals").innerHTML=[2,3,4,5].map(n=>`<button type="button" data-mcn="${n}" aria-pressed="${n===P.meals}">${mw(n)}</button>`).join("");
+  const ready=!!mealNeed();
+  if(!ready){$("mcNeed").innerHTML=`<span class="warnline">أكمل بياناتك في «الحاسبة» عشان يطلع لك احتياج الوجبة والجرامات الموصى بها.</span>`}
+  const {N,out,tot}=mcCalc();
+  if(ready)$("mcNeed").innerHTML=`احتياج الوجبة الواحدة (${mw(P.meals)}${P.snack?" + سناك":""}): ${mline({kcal:N.kcal,p:Math.round(N.p),c:Math.round(N.c),f:Math.round(N.f)})}`;
+  MCK.forEach(([k,n])=>{const o=out[k],S=MC[k],g=$("mcG_"+k),u=$("mcU_"+k),a=document.activeElement;
+    if(all||a!==g)g.value=o.g?String(Math.round(o.g)):(S.t?S.g:"");
+    if(u&&(all||a!==u))u.value=o.g&&o.x.unit_g?String(r1(o.g/o.x.unit_g)):"";
+    $("mcH_"+k).textContent=ready?`احتياج وجبتك ${fmt(N[k])} جم`:"";
+    const up=o.from[k]>0.5?`جاك ${fmt1(o.from[k])} جم من المصادر فوق، الباقي ${fmt1(o.rem)} جم. `:"";
+    let r=!ready?"اكتب الجرامات بنفسك، أو أكمل بياناتك عشان نوصي لك.":o.rem<=0.5?`<span class="ok">${n} وجبتك مغطّى من المصادر فوق، ما تحتاج زيادة.</span>`
+      :`${up}تحتاج <b>${fmt(Math.round(o.rec))} جم ${o.x.name}</b>${mcU(o.x,o.rec)} عشان تغطي ${n} وجبتك.`;
+    if(S.t)r+=`<br>أنت كاتب ${fmt(o.g)} جم: `+(o.g?`${fmt(o.m.kcal)} سعرة · ${n} ${fmt1(o.m[k])} جم`:"ما راح تاخذ من هذا المصدر");
+    else if(o.g)r+=`<br>${mline(o.m)}`;
+    const kc=o.m.kcal>0?o.m[k]*(k==="f"?9:4)/o.m.kcal*100:100;if(o.g&&kc<40)r+=`<br><span class="warnline">مصدر ضعيف لل${n}: ${fmt(kc)}٪ بس من سعراته منه.</span>`;
+    if(o.x.note)r+=`<br><small class="sub">${o.x.note}</small>`;
+    $("mcR_"+k).innerHTML=r;document.querySelector(`[data-mcreset="${k}"]`).hidden=!S.t;document.querySelector(`[data-mcadd="${k}"]`).disabled=!o.g});
+  const d=tot.kcal-N.kcal;
+  $("mcSum").innerHTML=`الوجبة بالمقادير هذي: ${mline({kcal:tot.kcal,p:Math.round(tot.p),c:Math.round(tot.c),f:Math.round(tot.f)})}`+
+    (!ready||!tot.kcal?"":Math.abs(d)>N.kcal*.1?`<br><span class="warnline">${d>0?"أعلى":"أقل"} من سعرات الوجبة بـ ${fmt(Math.abs(d))} سعرة.</span>`:`<br><span class="ok">ضمن احتياج وجبتك.</span>`);
+  saveMC()}
+$("mcMeals").onclick=e=>{const b=e.target.closest("[data-mcn]");if(!b)return;P.meals=+b.dataset.mcn;update()};
+$("mcCards").addEventListener("change",e=>{const m=e.target.id.match(/^mcS_(\w)$/);if(!m)return;MC[m[1]]={id:e.target.value,g:"",t:false};renderMC()});
+$("mcCards").addEventListener("input",e=>{const k=e.target.dataset.mcg||e.target.dataset.mcu;if(!k)return;const S=MC[k],x=FOOD[S.id];
+  const v=+toNum(e.target.value)||0,g=e.target.dataset.mcg?v:v*(x.unit_g||0);S.t=true;S.g=String(r1(g));
+  if(e.target.dataset.mcg){const u=$("mcU_"+k);if(u)u.value=g&&x.unit_g?String(r1(g/x.unit_g)):""}else $("mcG_"+k).value=g?String(Math.round(g)):"";
+  mcUpdate(false)});
+$("mcCards").addEventListener("click",e=>{const r=e.target.closest("[data-mcreset]"),a=e.target.closest("[data-mcadd]");
+  if(r){MC[r.dataset.mcreset].t=false;mcUpdate(true)}
+  if(a){const o=mcCalc().out[a.dataset.mcadd];if(!o.g)return;
+    logAdd({n:o.x.name,c:`${fmt(o.g)} جم`,kcal:Math.round(o.m.kcal),p:Math.round(o.m.p),cb:Math.round(o.m.c),f:Math.round(o.m.f)});flash("mcMsg",`انسجّل ${fmt(o.g)} جم ${o.x.name} في وجبات اليوم.`)}});
+$("mcLog").onclick=()=>{const {out,tot}=mcCalc(),L=MCK.filter(([k])=>out[k].g>0);if(!L.length)return;
+  logAdd({n:"وجبة من حاسبة الماكروز",c:L.map(([k])=>`${out[k].x.name} ${fmt(out[k].g)} جم`).join("، "),kcal:Math.round(tot.kcal),p:Math.round(tot.p),cb:Math.round(tot.c),f:Math.round(tot.f)});
+  flash("mcMsg",`انسجّلت الوجبة (${fmt(tot.kcal)} سعرة) في وجبات اليوم.`)};
+$("mcToMB").onclick=()=>{const {out}=mcCalc(),L=MCK.filter(([k])=>out[k].g>0);if(!L.length)return;
+  MB.rows=MB.rows.filter(r=>+toNum(r.g));L.forEach(([k])=>MB.rows.push({id:MC[k].id,g:String(r1(out[k].g))}));saveMB();renderMB();
+  flash("mcMsg","انتقلت لحاسبة الوجبة تحت، تقدر تضيف عليها خضار وصوص.");$("mbPanel").scrollIntoView({behavior:"smooth",block:"start"})};
 
 // ---- 2) meal builder
 let MB=store.get("mz_mbdraft",null)||{name:"",rows:[{id:"chicken",g:""},{id:"rice",g:""},{id:"oil",g:""}],pot:false,total:"",mine:""};
@@ -1543,11 +1596,62 @@ $("ufSave").onclick=()=>{const n=id=>parseFloat(toNum($(id).value)),name=$("ufNa
   UFOODS.push(fd);DATA.foods.push(fd);FOOD[fd.id]=fd;store.set("mz_ufoods",UFOODS);
   ["ufName","ufK","ufP","ufC","ufF","ufU","ufUg"].forEach(id=>$(id).value="");
   $("ufMsg").innerHTML=`انحفظ «${name}».`+(dev>20&&dev>kcal*.15?`<br><span class="warnline">تنبيه: السعرات المكتوبة (${fmt(kcal)}) تختلف عن المحسوبة من الماكروز (${fmt(at)}). راجع الملصق.</span>`:"");
-  renderUF();renderMB();renderRV()};
+  renderUF();renderMB();renderMC()};
 $("ufList").onclick=e=>{const b=e.target.closest("[data-ufdel]");if(!b)return;const id=b.dataset.ufdel;
   UFOODS=UFOODS.filter(f=>f.id!==id);store.set("mz_ufoods",UFOODS);DATA.foods=DATA.foods.filter(f=>f.id!==id);delete FOOD[id];
-  MB.rows=MB.rows.filter(r=>r.id!==id);if(!MB.rows.length)MB.rows.push({id:"chicken",g:""});saveMB();if(RV.id===id)RV.id="chicken";
-  renderUF();renderMB();renderRV()};
+  MB.rows=MB.rows.filter(r=>r.id!==id);if(!MB.rows.length)MB.rows.push({id:"chicken",g:""});saveMB();MCK.forEach(([k])=>{if(MC[k].id===id)MC[k]={id:MCD[k],g:"",t:false}});
+  renderUF();renderMB();renderMC()};
+
+// ---- food picker: category tabs + search over a hidden <select> (fires a real "change")
+const FP_TABS=[["all","الكل"],["P","بروتين"],["C","كارب"],["F","دهون"],["cook","مطبوخ"],["S","صوصات"],["D","ألبان"],["V","خضار وفواكه"],["U","أصنافي"]];
+const fpNorm=t=>String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/\s+/g," ").trim();
+function fpTabs(f){const g=fcGroup(f),k=Math.max(f.kcal,1),dom=f.p*4/k>=.4?"P":f.f*9/k>=.5?"F":"C",t=new Set();
+  if(g==="بروتين")t.add("P");if(g==="كربوهيدرات")t.add("C");if(g==="دهون")t.add("F");
+  if(g==="مطبوخ (يوزن بعد الطبخ)"){t.add("cook");t.add(dom)}
+  if(g==="صوصات وإضافات")t.add("S");if(g==="ألبان وأجبان")t.add("D");if(g==="خضار وفواكه وغيرها")t.add("V");
+  if(g==="أصنافي"){t.add("U");t.add(dom)}
+  return t}
+function fpOpen(sel){
+  const opts=[...sel.options].map(o=>{const f=FOOD[o.value];return {id:o.value,txt:o.textContent,f,tabs:fpTabs(f),n:fpNorm(o.textContent+" "+(f.note||""))}});
+  const cur=opts.find(o=>o.id===sel.value);
+  let tab=sel.dataset.fp||(cur?[...cur.tabs].find(t=>t!=="cook")||"all":"all");
+  const label=sel._fpLbl||"اختر صنف";
+  const ov=document.createElement("div");ov.className="fp-ov";
+  ov.innerHTML=`<div class="fp-sh" role="dialog" aria-modal="true" aria-label="${label}">
+    <div class="fp-hd"><b>${label}</b><button type="button" class="x" data-fpx aria-label="إغلاق">×</button></div>
+    <div class="fp-tabs" role="group" aria-label="التصنيف"></div>
+    <input class="fp-q" type="search" placeholder="ابحث… مثلاً دجاج، رز، مايونيز" autocomplete="off" enterkeyhint="search">
+    <div class="fp-list" role="listbox"></div></div>`;
+  document.body.appendChild(ov);document.documentElement.style.overflow="hidden";
+  const tabsEl=ov.querySelector(".fp-tabs"),q=ov.querySelector(".fp-q"),list=ov.querySelector(".fp-list");
+  const present=FP_TABS.filter(([k])=>k==="all"||opts.some(o=>o.tabs.has(k)));if(!present.some(([k])=>k===tab))tab="all";
+  const item=o=>`<button type="button" class="fp-it" role="option" data-id="${o.id}" aria-selected="${o.id===sel.value}">${o.txt}<small class="num">لكل ١٠٠ جم: ${fmt(o.f.kcal)} سعرة · ب ${fmt1(o.f.p)} · ك ${fmt1(o.f.c)} · د ${fmt1(o.f.f)}</small></button>`;
+  function draw(){
+    tabsEl.innerHTML=present.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${k===tab}">${n}</button>`).join("");
+    const words=fpNorm(q.value).split(" ").filter(Boolean),hit=o=>words.every(w=>o.n.includes(w));
+    const inTab=opts.filter(o=>(tab==="all"||o.tabs.has(tab))&&hit(o));
+    let h=inTab.map(item).join("");
+    if(words.length&&tab!=="all"){const rest=opts.filter(o=>!o.tabs.has(tab)&&hit(o));
+      if(rest.length)h+=`<p class="fp-h">${inTab.length?"وفي أقسام ثانية:":"ما لقيته هنا، لقيته في أقسام ثانية:"}</p>`+rest.map(item).join("")}
+    list.innerHTML=h||`<p class="fp-h">ما لقيت شي. جرّب كلمة ثانية، أو أضف الصنف من ملصقه في «أصنافي من الملصق».</p>`;
+  }
+  const close=()=>{ov.remove();document.documentElement.style.overflow="";sel._fpBtn&&sel._fpBtn.focus()};
+  tabsEl.onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;draw();list.scrollTop=0};
+  q.oninput=()=>{draw();list.scrollTop=0};
+  list.onclick=e=>{const b=e.target.closest("[data-id]");if(!b)return;sel.value=b.dataset.id;close();fpLabel(sel);sel.dispatchEvent(new Event("change",{bubbles:true}))};
+  ov.onclick=e=>{if(e.target===ov||e.target.closest("[data-fpx]"))close()};
+  ov.onkeydown=e=>{if(e.key==="Escape")close()};
+  draw();const s=list.querySelector('[aria-selected="true"]');if(s)s.scrollIntoView({block:"center"});
+  if(matchMedia("(hover:hover)").matches)q.focus();else ov.querySelector("[data-fpx]").focus();
+}
+function fpLabel(sel){const b=sel._fpBtn;if(!b)return;const o=sel.options[sel.selectedIndex],t=o?o.textContent:"اختر صنف",sp=b.querySelector("span");if(sp.textContent!==t)sp.textContent=t}
+function fpEnhance(){document.querySelectorAll("#fcBox select[data-fp],#fcBox select[id^='mbf']").forEach(sel=>{
+  if(!sel._fpBtn){const b=document.createElement("button");b.type="button";b.className="fp-btn";b.innerHTML="<span></span>";
+    const lb=document.querySelector(`label[for="${sel.id}"]`);if(lb){sel._fpLbl=lb.textContent;b.id=sel.id+"_fp";lb.htmlFor=b.id}
+    b.onclick=()=>fpOpen(sel);sel.classList.add("fp-sel");sel.tabIndex=-1;sel.setAttribute("aria-hidden","true");sel.after(b);sel._fpBtn=b;
+    sel.addEventListener("change",()=>fpLabel(sel))}
+  fpLabel(sel)})}
+new MutationObserver(()=>fpEnhance()).observe($("fcBox"),{childList:true,subtree:true});
 
 // ---- mode switch on the meals page
 let MMODE=store.get("mz_mmode","rec");
@@ -1555,8 +1659,8 @@ function setMode(m){MMODE=m==="calc"?"calc":"rec";store.set("mz_mmode",MMODE);$(
   document.querySelectorAll("[data-mm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mm===MMODE))}
 $("mMode").onclick=e=>{const b=e.target.closest("[data-mm]");if(b)setMode(b.dataset.mm)};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-gocalc]");if(b){setMode("calc");show("tRecipes")}});
-function fcRefresh(){if(window.FC_READY)rvRec()}
-setMode(MMODE);renderRV();renderMB();renderUF();window.FC_READY=true;
+function fcRefresh(){if(window.FC_READY)mcUpdate(true)}
+setMode(MMODE);renderMC();renderMB();renderUF();fpEnhance();window.FC_READY=true;
 
 </script>
 </body>
